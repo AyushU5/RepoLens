@@ -1,538 +1,556 @@
-# RepoLens
+# \# RepoLens
 
-### Find the bug. Understand the cause. Prove the fix.
+# \### Find the bug. Understand the cause. Prove the fix.
 
+# 
 
+# RepoLens is a Python repository analysis and repair platform that helps developers identify code issues, understand their root causes, review safe fixes, and independently verify changes.
 
-RepoLens is a Python repository analysis and repair platform that helps developers identify code issues, understand their root causes, review safe fixes, and independently verify changes.
+# 
 
+# Rather than simply reporting lint errors, RepoLens provides a structured workflow that takes developers from issue detection to reviewed patch application and post-fix verification.
 
+# 
 
-Rather than simply reporting lint errors, RepoLens provides a structured workflow that takes developers from issue detection to reviewed patch application and post-fix verification.
+# \---
 
+# 
 
+# \## The Problem
 
-\---
+# 
 
+# Developers frequently encounter static-analysis warnings without understanding:
 
+# 
 
-## The Problem
+# \- Why an issue occurs.
 
+# \- What impact it may have.
 
+# \- Which part of the code needs attention.
 
-Developers frequently encounter static-analysis warnings without understanding:
+# \- How to correct it safely.
 
+# \- Whether a proposed fix actually resolves the issue.
 
+# 
 
-\- Why an issue occurs.
+# Applying automated fixes without reviewing their effects can introduce additional risks.
 
-\- What impact it may have.
+# 
 
-\- Which part of the code needs attention.
+# \## The Solution
 
-\- How to correct it safely.
+# 
 
-\- Whether a proposed fix actually resolves the issue.
+# RepoLens brings code analysis, explanations, patch generation, and verification into one workflow.
 
+# 
 
+# \## How It Works
 
-Applying automated fixes without reviewing their effects can introduce additional risks.
+# 
 
+# 1\. \*\*Upload Repository\*\* — Upload a Python repository as a ZIP archive.
 
+# 2\. \*\*Analyse Code\*\* — Run static analysis to identify potential issues.
 
-## The Solution
+# 3\. \*\*Inspect Findings\*\* — Explore detected issues with file paths, line numbers, severity, and source-code context.
 
+# 4\. \*\*Understand the Cause\*\* — View structured explanations describing the cause, potential impact, and recommended correction.
 
+# 5\. \*\*Generate Fix\*\* — Generate a preview of available safe automated fixes.
 
-RepoLens brings code analysis, explanations, patch generation, and verification into one workflow.
+# 6\. \*\*Review and Approve\*\* — Inspect the actual code diff before explicitly approving changes.
 
+# 7\. \*\*Verify the Fix\*\* — Re-run static analysis and attempt isolated regression testing when supported tests are available.
 
+# 
 
-### How It Works
+# \---
 
+# 
 
+# \## Key Features
 
-1\. \*\*Upload Repository\*\* â€” Upload a Python repository as a ZIP archive.
+# 
 
-2\. \*\*Analyse Code\*\* â€” Run static analysis to identify potential issues.
+# \### 1. Repository Analysis
 
-3\. \*\*Inspect Findings\*\* â€” Explore detected issues with file paths, line numbers, severity, and source-code context.
+# \- ZIP-based Python repository uploads.
 
-4\. \*\*Understand the Cause\*\* â€” View structured explanations describing the cause, potential impact, and recommended correction.
+# \- Automated static analysis powered by Ruff.
 
-5\. \*\*Generate Fix\*\* â€” Generate a preview of available safe automated fixes.
+# \- Finding categorisation and severity information.
 
-6\. \*\*Review and Approve\*\* â€” Inspect the actual code diff before explicitly approving changes.
+# \- File-level and line-level issue identification.
 
-7\. \*\*Verify the Fix\*\* â€” Re-run static analysis and attempt isolated regression testing when supported tests are available.
+# 
 
+# \### 2. Code Inspection
 
+# \- Source-code context around detected findings.
 
-\---
+# \- Interactive finding exploration.
 
+# \- Clear descriptions of detected issues.
 
+# 
 
-## Key Features
+# \### 3. Root-Cause Explanations
 
+# \- Structured explanations for supported Ruff rules.
 
+# \- Cause and potential impact.
 
-### 1\. Repository Analysis
+# \- Recommended correction.
 
-\- ZIP-based Python repository uploads.
+# \- Rule-specific guidance and confidence information.
 
-\- Automated static analysis powered by Ruff.
+# 
 
-\- Finding categorisation and severity information.
+# \### 4. Safe Patch Generation
 
-\- File-level and line-level issue identification.
+# \- Automated safe-fix proposals.
 
+# \- Actual unified diff previews.
 
+# \- Non-destructive patch generation.
 
-### 2\. Code Inspection
+# \- Explicit user approval before modification.
 
-\- Source-code context around detected findings.
+# 
 
-\- Interactive finding exploration.
+# \### 5. Patch Management
 
-\- Clear descriptions of detected issues.
+# \- Repository-boundary validation.
 
+# \- Stale-source detection using file hashes.
 
+# \- Original-file backup preservation.
 
-### 3\. Root-Cause Explanations
+# \- Controlled patch application.
 
-\- Structured explanations for supported Ruff rules.
+# 
 
-\- Cause and potential impact.
+# \### 6. Independent Verification
 
-\- Recommended correction.
+# \- Post-patch static analysis.
 
-\- Rule-specific guidance and confidence information.
+# \- Original issue resolution checks.
 
+# \- Docker-based isolated regression-test execution.
 
+# \- Separate reporting of static-analysis and regression-test results.
 
-### 4\. Safe Patch Generation
+# \- Honest verification states rather than automatic success claims.
 
-\- Automated safe-fix proposals.
+# 
 
-\- Actual unified diff previews.
+# \---
 
-\- Non-destructive patch generation.
+# 
 
-\- Explicit user approval before modification.
+# \## What Makes RepoLens Different?
 
+# 
 
+# \### Proof-Carrying Fixes
 
-### 5\. Patch Management
+# 
 
-\- Repository-boundary validation.
+# Most code-analysis workflows focus on finding issues and suggesting corrections.
 
-\- Stale-source detection using file hashes.
+# 
 
-\- Original-file backup preservation.
+# RepoLens takes the process further by separating three important stages:
 
-\- Controlled patch application.
+# 
 
+# \*\*Propose → Approve → Verify\*\*
 
+# 
 
-### 6\. Independent Verification
+# A successfully applied patch is not automatically considered a verified fix.
 
-\- Post-patch static analysis.
+# 
 
-\- Original issue resolution checks.
+# RepoLens checks whether the original issue has been resolved and whether post-fix static analysis passes. When regression tests are available and supported, they are executed in an isolated environment.
 
-\- Docker-based isolated regression-test execution.
+# 
 
-\- Separate reporting of static-analysis and regression-test results.
+# If tests cannot be discovered or executed, the system reports the limitation instead of presenting an unverified change as successful.
 
-\- Honest verification states rather than automatic success claims.
+# 
 
+# This makes verification evidence an essential part of the repair workflow.
 
+# 
 
-\---
+# \---
 
+# 
 
+# \## Technology Stack
 
-## What Makes RepoLens Different?
+# 
 
+# | Component | Technology |
 
+# |---|---|
 
-### Proof-Carrying Fixes
+# | Frontend | HTML5, CSS3, JavaScript |
 
+# | Backend | Python, Flask |
 
+# | Static Analysis | Ruff |
 
-Most code-analysis workflows focus on finding issues and suggesting corrections.
+# | Patch Generation | Ruff safe-fix functionality |
 
+# | Test Isolation | Docker |
 
+# | Regression Testing | pytest / unittest |
 
-RepoLens takes the process further by separating three important stages:
+# | Data Handling | JSON, filesystem-based session storage |
 
+# 
 
+# \---
 
-\*\*Propose â†’ Approve â†’ Verify\*\*
+# 
 
+# \## Architecture
 
+# 
 
-A successfully applied patch is not automatically considered a verified fix.
+# ```mermaid
 
+# flowchart TD
 
+# &#x20;   A\[Developer] --> B\[RepoLens Frontend]
 
-RepoLens checks whether the original issue has been resolved and whether post-fix static analysis passes. When regression tests are available and supported, they are executed in an isolated environment.
+# &#x20;   B --> C\[Flask Backend]
 
+# &#x20;   C --> D\[Ruff Static Analysis]
 
+# &#x20;   C --> E\[Root Cause Engine]
 
-If tests cannot be discovered or executed, the system reports the limitation instead of presenting an unverified change as successful.
+# &#x20;   C --> F\[Patch Engine]
 
+# &#x20;   F --> G\[Diff Preview]
 
+# &#x20;   G --> H\[User Approval]
 
-This makes verification evidence an essential part of the repair workflow.
+# &#x20;   H --> I\[Apply Patch]
 
+# &#x20;   I --> J\[Preserve Original Backup]
 
+# &#x20;   J --> K\[Verification Engine]
 
-\---
+# &#x20;   K --> L\[Static Analysis]
 
+# &#x20;   K --> M\[Docker Isolated Regression Tests]
 
+# &#x20;   L --> N\[Verification Report]
 
-## Technology Stack
+# &#x20;   M --> N
 
+# ```
 
+# 
 
-| Component | Technology |
+# \---
 
-|---|---|
+# 
 
-| Frontend | HTML5, CSS3, JavaScript |
+# \## Running Locally
 
-| Backend | Python, Flask |
+# 
 
-| Static Analysis | Ruff |
+# \### Prerequisites
 
-| Patch Generation | Ruff safe-fix functionality |
+# 
 
-| Test Isolation | Docker |
+# \- Python 3.10 or newer.
 
-| Regression Testing | pytest / unittest |
+# \- pip.
 
-| Data Handling | JSON, filesystem-based session storage |
+# \- Docker Desktop for isolated regression testing.
 
+# 
 
+# \### 1. Clone or Download the Project
 
-\---
+# 
 
+# Clone the repository:
 
+# 
 
-## Architecture
+# ```bash
 
+# git clone https://github.com/AyushU5/RepoLens.git
 
+# cd RepoLens
 
-\## Architecture
+# ```
 
+# 
 
+# Alternatively, download the repository as a ZIP archive and navigate to the extracted project directory.
 
-```mermaid
+# 
 
-flowchart TD
+# \### 2. Install Dependencies
 
-&#x20;   A\[Developer] --> B\[RepoLens Frontend]
+# 
 
-&#x20;   B --> C\[Flask Backend]
+# ```bash
 
-&#x20;   C --> D\[Ruff Static Analysis]
+# pip install -r requirements.txt
 
-&#x20;   C --> E\[Root Cause Engine]
+# ```
 
-&#x20;   C --> F\[Patch Engine]
+# 
 
-&#x20;   F --> G\[Diff Preview]
+# \### 3. Build the Docker Test Environment
 
-&#x20;   G --> H\[User Approval]
+# 
 
-&#x20;   H --> I\[Apply Patch]
+# ```bash
 
-&#x20;   I --> J\[Preserve Original Backup]
+# docker build -f Dockerfile.repolens -t repolens-test:1.0 .
 
-&#x20;   J --> K\[Verification Engine]
+# ```
 
-&#x20;   K --> L\[Static Analysis]
+# 
 
-&#x20;   K --> M\[Docker Isolated Regression Tests]
+# \### 4. Start the Application
 
-&#x20;   L --> N\[Verification Report]
+# 
 
-&#x20;   M --> N
+# ```bash
 
-## Running Locally
+# python app.py
 
+# ```
 
+# 
 
-### Prerequisites
+# \### 5. Open RepoLens
 
+# 
 
+# Visit:
 
-\- Python 3.10 or newer.
+# 
 
-\- pip.
+# ```text
 
-\- Docker Desktop for isolated regression testing.
+# http://127.0.0.1:5001
 
+# ```
 
+# 
 
-### 1\. Clone or download the project
+# \---
 
+# 
 
+# \## Security and Reliability
 
-Navigate to the project directory.
+# 
 
+# RepoLens incorporates multiple safeguards into its analysis and patch workflow:
 
+# 
 
-### 2\. Install dependencies
+# \- Uploaded repositories are handled in temporary session directories.
 
+# \- Repository paths are validated to prevent directory traversal.
 
+# \- Patch targets are checked against repository boundaries.
 
-```bash
+# \- Patch previews do not modify original source files.
 
-pip install -r requirements.txt
+# \- Source hashes are checked before applying approved patches.
 
-```
+# \- Original files are backed up before modification.
 
+# \- Regression testing uses Docker isolation with network restrictions, read-only filesystem access, and resource limits.
 
+# \- Uploaded repository dependencies are not automatically installed.
 
-### 3\. Build the Docker test environment
+# \- Unsupported or undiscovered tests are reported honestly.
 
+# 
 
+# \## Verification Integrity
 
-```bash
+# 
 
-docker build -f Dockerfile.repolens -t repolens-test:1.0 .
+# RepoLens distinguishes between:
 
-```
+# 
 
+# | Result | Meaning |
 
+# |---|---|
 
-### 4\. Start the application
+# | Static Analysis: PASS | No remaining findings for the selected rule. |
 
+# | Regression Tests: PASS | Supported regression tests executed successfully. |
 
+# | Regression Tests: NOT RUN | No supported tests were discovered or executed. |
 
-```bash
+# | Overall: VERIFIED | All required verification checks passed. |
 
-python app.py
+# | Overall: NOT VERIFIED | One or more required checks failed or were not performed. |
 
-```
+# 
 
+# A patch being applied successfully does not, by itself, establish that the fix is correct.
 
+# 
 
-### 5\. Open RepoLens
+# \---
 
+# 
 
+# \## Current Scope and Limitations
 
-Visit:
+# 
 
+# \- Current analysis focuses on Python repositories.
 
+# \- Static analysis is powered by Ruff.
 
-```text
+# \- Root-cause explanations are rule-based and cover supported findings.
 
-http://127.0.0.1:5001
+# \- Automatic fixes are limited to safe fixes supported by Ruff.
 
-```
+# \- Regression-test discovery currently supports conventional Python test layouts.
 
+# \- Repository-specific test frameworks and shell-based test workflows may require additional integration.
 
+# \- Project-specific dependencies are not automatically installed in the sandbox.
 
-\---
+# 
 
+# \---
 
+# 
 
-## Security and Reliability
+# \## Project Structure
 
+# 
 
+# ```text
 
-RepoLens incorporates multiple safeguards into its analysis and patch workflow:
+# RepoLens/
 
+# │
 
+# ├── app.py
 
-\- Uploaded repositories are handled in temporary session directories.
+# ├── repolens.html
 
-\- Repository paths are validated to prevent directory traversal.
+# ├── repolens\_engine.py
 
-\- Patch targets are checked against repository boundaries.
+# ├── repolens\_patch\_engine.py
 
-\- Patch previews do not modify original source files.
+# ├── requirements.txt
 
-\- Source hashes are checked before applying approved patches.
+# ├── Dockerfile.repolens
 
-\- Original files are backed up before modification.
+# │
 
-\- Regression testing uses Docker isolation with network restrictions, read-only filesystem access, and resource limits.
+# ├── assets/
 
-\- Uploaded repository dependencies are not automatically installed.
+# │
 
-\- Unsupported or undiscovered tests are reported honestly.
+# ├── README.md
 
+# ├── PLAN.md
 
+# └── QnA.md
 
-### Verification Integrity
+# ```
 
+# 
 
+# \---
 
-RepoLens distinguishes between:
+# 
 
+# \## Development with NOVA
 
+# 
 
-| Result | Meaning |
+# RepoLens was developed using \*\*NOVA Play\*\*, with NOVA CLI supporting local development and project synchronization.
 
-|---|---|
+# 
 
-| Static Analysis: PASS | No remaining findings for the selected rule. |
+# The development workflow involved:
 
-| Regression Tests: PASS | Supported regression tests executed successfully. |
+# 
 
-| Regression Tests: NOT RUN | No supported tests were discovered or executed. |
+# \- Project creation and implementation.
 
-| Overall: VERIFIED | All required verification checks passed. |
+# \- Frontend and backend development.
 
-| Overall: NOT VERIFIED | One or more required checks failed or were not performed. |
+# \- Local code synchronization.
 
+# \- Feature integration and debugging.
 
+# \- Functional testing and refinement.
 
-A patch being applied successfully does not, by itself, establish that the fix is correct.
+# 
 
+# \---
 
+# 
 
-\---
+# \## Future Scope
 
+# 
 
+# Potential future improvements include:
 
-## Current Scope and Limitations
+# 
 
+# \- Broader programming-language support.
 
+# \- More advanced regression-test discovery.
 
-\- Current analysis focuses on Python repositories.
+# \- Repository-specific dependency management in isolated environments.
 
-\- Static analysis is powered by Ruff.
+# \- Expanded static-analysis integrations.
 
-\- Root-cause explanations are rule-based and cover supported findings.
+# \- More comprehensive patch validation.
 
-\- Automatic fixes are limited to safe fixes supported by Ruff.
+# \- Pull-request integration and collaborative code review.
 
-\- Regression-test discovery currently supports conventional Python test layouts.
+# \- Deeper automated debugging and code-quality insights.
 
-\- Repository-specific test frameworks and shell-based test workflows may require additional integration.
+# 
 
-\- Project-specific dependencies are not automatically installed in the sandbox.
+# \---
 
+# 
 
+# \## Our Vision
 
-\---
+# 
 
+# Code analysis should not end with identifying a problem.
 
+# 
 
-## Project Structure
+# Developers should be able to understand the issue, inspect the proposed correction, approve the change, and see evidence of whether it works.
 
+# 
 
-
-```text
-
-RepoLens/
-
-â”‚
-
-â”œâ”€â”€ app.py
-
-â”œâ”€â”€ repolens.html
-
-â”œâ”€â”€ repolens\\\_engine.py
-
-â”œâ”€â”€ repolens\\\_patch\\\_engine.py
-
-â”œâ”€â”€ requirements.txt
-
-â”œâ”€â”€ Dockerfile.repolens
-
-â”‚
-
-â”œâ”€â”€ assets/
-
-â”‚
-
-â”œâ”€â”€ README.md
-
-â”œâ”€â”€ PLAN.md
-
-â””â”€â”€ QnA.md
-
-```
-
-
-
-\---
-
-
-
-## Development with NOVA
-
-
-
-RepoLens was developed using \*\*NOVA Play\*\*, with NOVA CLI supporting local development and project synchronization.
-
-
-
-The development workflow involved:
-
-
-
-\- Project creation and implementation.
-
-\- Frontend and backend development.
-
-\- Local code synchronization.
-
-\- Feature integration and debugging.
-
-\- Functional testing and refinement.
-
-
-
-\---
-
-
-
-## Future Scope
-
-
-
-Potential future improvements include:
-
-
-
-\- Broader programming-language support.
-
-\- More advanced regression-test discovery.
-
-\- Repository-specific dependency management in isolated environments.
-
-\- Expanded static-analysis integrations.
-
-\- More comprehensive patch validation.
-
-\- Pull-request integration and collaborative code review.
-
-\- Deeper automated debugging and code-quality insights.
-
-
-
-\---
-
-
-
-## Our Vision
-
-
-
-Code analysis should not end with identifying a problem.
-
-
-
-Developers should be able to understand the issue, inspect the proposed correction, approve the change, and see evidence of whether it works.
-
-
-
-\*\*RepoLens â€” Find the bug. Understand the cause. Prove the fix.\*\*
+# \*\*RepoLens — Find the bug. Understand the cause. Prove the fix.\*\*
 
