@@ -1,0 +1,12 @@
+﻿.nova/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.venv/
+venv/
+repolens_uploads/
+*.backup
+RepoLens_Demo/

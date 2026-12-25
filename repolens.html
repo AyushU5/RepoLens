@@ -1,0 +1,3976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><style data-nova-photo-box>:where([data-photo]){position:relative}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoLens - Find the Bug. Understand the Cause. Prove the Fix.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+/* ── BASE ──────────────────────────────────────────────────────────── */
+html { scroll-behavior:smooth; scroll-padding-top:80px; }
+body {
+  font-family:'Source Sans 3',sans-serif;
+  background:#0a0a0f;
+  color:#e2e2e8;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── ANNOUNCEMENT BAR ─────────────────────────────────────────────── */
+.announcement {
+  background:#14141b;
+  border-bottom:1px solid #1e1e28;
+  padding:10px 0;
+  text-align:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.08em;
+  color:#8b8b9e;
+}
+.announcement strong { color:#f5a623; font-weight:400; }
+.announcement a {
+  color:#8b8b9e;
+  text-decoration:none;
+  border-bottom:1px solid #2a2a38;
+  transition:border-color .2s;
+}
+.announcement a:hover { border-color:#f5a623; }
+
+/* ── NAVIGATION ───────────────────────────────────────────────────── */
+.nav-wrap {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(10,10,15,.92);
+  backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+nav {
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 40px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:64px;
+}
+.nav-logo {
+  font-family:'JetBrains Mono',monospace;
+  font-size:15px;
+  font-weight:700;
+  color:#fff;
+  text-decoration:none;
+  letter-spacing:-.02em;
+}
+.nav-logo span { color:#f5a623; }
+.nav-links { display:flex; gap:36px; list-style:none; align-items:center; }
+.nav-links a {
+  font-size:13px;
+  color:#8b8b9e;
+  text-decoration:none;
+  font-weight:500;
+  letter-spacing:.01em;
+  transition:color .2s;
+}
+.nav-links a:hover { color:#e2e2e8; }
+.nav-cta {
+  font-family:'Source Sans 3',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  color:#0a0a0f;
+  background:#f5a623;
+  padding:9px 22px;
+  border-radius:6px;
+  text-decoration:none;
+  transition:all .2s;
+  letter-spacing:.02em;
+}
+.nav-cta:hover { background:#e0951a; transform:translateY(-1px); }
+
+/* ── HERO ─────────────────────────────────────────────────────────── */
+.hero {
+  position:relative;
+  max-width:1280px;
+  margin:0 auto;
+  padding:100px 40px 60px;
+  display:flex;
+  align-items:flex-start;
+  gap:80px;
+}
+.hero-left { flex:1; max-width:680px; }
+.hero-eyebrow {
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:#f5a623;
+  margin-bottom:20px;
+}
+.hero h1 {
+  font-family:'JetBrains Mono',monospace;
+  font-size:64px;
+  font-weight:700;
+  line-height:1.08;
+  color:#fff;
+  letter-spacing:-.03em;
+  margin-bottom:28px;
+}
+.hero h1 em {
+  font-style:normal;
+  color:#f5a623;
+}
+.hero-desc {
+  font-size:18px;
+  color:#8b8b9e;
+  line-height:1.7;
+  max-width:520px;
+  margin-bottom:40px;
+}
+.hero-ctas { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.btn-primary {
+  font-family:'Source Sans 3',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  color:#0a0a0f;
+  background:#f5a623;
+  padding:14px 32px;
+  border-radius:8px;
+  text-decoration:none;
+  transition:all .2s;
+  letter-spacing:.02em;
+}
+.btn-primary:hover { background:#e0951a; transform:translateY(-1px); }
+.btn-ghost {
+  font-family:'Source Sans 3',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  color:#e2e2e8;
+  background:transparent;
+  padding:14px 28px;
+  border-radius:8px;
+  text-decoration:none;
+  border:1px solid #2a2a38;
+  transition:all .2s;
+}
+.btn-ghost:hover { border-color:#8b8b9e; color:#fff; }
+
+.hero-right {
+  position:relative;
+  width:440px;
+  flex-shrink:0;
+  margin-top:20px;
+}
+.floating-panel {
+  background:rgba(20,20,27,.95);
+  border:1px solid #1e1e28;
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.03);
+}
+.panel-header {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:14px 18px;
+  background:#14141b;
+  border-bottom:1px solid #1e1e28;
+}
+.dot { width:10px; height:10px; border-radius:50%; }
+.dot-r { background:#ff6b6b; }
+.dot-y { background:#f5a623; }
+.dot-g { background:#4caf50; }
+.panel-title {
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:#8b8b9e;
+  margin-left:6px;
+  letter-spacing:.04em;
+}
+.panel-body {
+  padding:0;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  line-height:1.7;
+  max-height:420px;
+  overflow:hidden;
+  position:relative;
+}
+.diff-scroll {
+  padding:18px;
+  animation:scrollDiff 18s linear infinite;
+}
+@keyframes scrollDiff {
+  0%   { transform:translateY(0); }
+  100% { transform:translateY(-50%); }
+}
+.diff-line { display:flex; gap:10px; padding:1px 0; white-space:pre; }
+.diff-num {
+  color:#4a4a5a;
+  min-width:28px;
+  text-align:right;
+  user-select:none;
+  font-size:11px;
+}
+.diff-code { color:#b0b0c0; }
+.diff-add  { background:rgba(76,175,80,.08); }
+.diff-add .diff-code { color:#7ee787; }
+.diff-rem  { background:rgba(255,107,107,.06); }
+.diff-rem .diff-code { color:#ff6b6b; }
+.diff-ctx  { background:rgba(255,255,255,.02); }
+.diff-ctx .diff-code { color:#6a6a7a; }
+.diff-label {
+  display:inline-block;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  padding:1px 6px;
+  border-radius:3px;
+  margin-bottom:6px;
+}
+.label-verified {
+  background:rgba(245,166,35,.12);
+  color:#f5a623;
+  border:1px solid rgba(245,166,35,.25);
+}
+.diff-status {
+  margin-top:14px;
+  padding:10px 14px;
+  background:rgba(76,175,80,.08);
+  border:1px solid rgba(76,175,80,.2);
+  border-radius:6px;
+  font-size:11px;
+  color:#7ee787;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.diff-status::before {
+  content:"";
+  width:6px; height:6px;
+  border-radius:50%;
+  background:#4caf50;
+  box-shadow:0 0 6px rgba(76,175,80,.6);
+}
+
+/* ── DEMO SECTION ─────────────────────────────────────────────────── */
+.demo-section {
+  max-width:1280px;
+  margin:0 auto;
+  padding:60px 40px 100px;
+}
+.demo-tabs {
+  display:flex;
+  gap:4px;
+  margin-bottom:24px;
+}
+.demo-tab {
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  color:#8b8b9e;
+  background:transparent;
+  border:none;
+  padding:12px 20px;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all .2s;
+  letter-spacing:.02em;
+}
+.demo-tab:hover { color:#e2e2e8; }
+.demo-tab.active {
+  color:#f5a623;
+  border-bottom-color:#f5a623;
+  background:rgba(245,166,35,.04);
+  border-radius:4px 4px 0 0;
+}
+.demo-content {
+  background:#14141b;
+  border:1px solid #1e1e28;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,.4);
+}
+.demo-inner { display:flex; min-height:520px; }
+.demo-sidebar {
+  width:220px;
+  background:#0f0f14;
+  border-right:1px solid #1e1e28;
+  padding:20px 0;
+}
+.demo-sidebar-item {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  color:#8b8b9e;
+  cursor:pointer;
+  transition:all .15s;
+}
+.demo-sidebar-item:hover { background:rgba(255,255,255,.03); color:#e2e2e8; }
+.demo-sidebar-item.active { background:rgba(245,166,35,.08); color:#f5a623; }
+.demo-sidebar-item svg { width:14px; height:14px; opacity:.6; }
+.demo-sidebar-item.active svg { opacity:1; }
+.demo-main { flex:1; padding:24px; overflow:hidden; }
+.demo-code {
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  line-height:1.75;
+  color:#b0b0c0;
+}
+.demo-code .ln { color:#4a4a5a; margin-right:16px; user-select:none; display:inline-block; min-width:22px; text-align:right; }
+.demo-code .kw { color:#c792ea; }
+.demo-code .fn { color:#82aaff; }
+.demo-code .st { color:#c3e88d; }
+.demo-code .cm { color:#676e95; font-style:italic; }
+.demo-code .nb { color:#f78c6c; }
+.demo-code .fl { color:#ff5370; }
+.demo-console {
+  background:#0a0a0f;
+  border-top:1px solid #1e1e28;
+  padding:16px 24px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  line-height:1.7;
+  color:#7ee787;
+}
+.demo-console .console-prompt { color:#8b8b9e; }
+.demo-console .console-warn { color:#f5a623; }
+.demo-console .console-err { color:#ff6b6b; }
+
+/* ── THE PROBLEM ──────────────────────────────────────────────────── */
+.problem-section {
+  background:#0d0d12;
+  border-top:1px solid #1e1e28;
+  padding:100px 40px;
+}
+.problem-inner {
+  max-width:1280px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;
+  align-items:center;
+}
+.problem-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  color:#f5a623;
+  margin-bottom:16px;
+}
+.problem-heading {
+  font-family:'JetBrains Mono',monospace;
+  font-size:40px;
+  font-weight:700;
+  line-height:1.15;
+  color:#fff;
+  letter-spacing:-.02em;
+  margin-bottom:24px;
+}
+.problem-body {
+  font-size:17px;
+  color:#8b8b9e;
+  line-height:1.75;
+}
+.problem-body p + p { margin-top:18px; }
+.problem-visual {
+  background:#14141b;
+  border:1px solid #1e1e28;
+  border-radius:16px;
+  aspect-ratio:4/3;
+  position:relative;
+  overflow:hidden;
+}
+.problem-visual::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 39px,
+    rgba(255,255,255,.02) 39px,
+    rgba(255,255,255,.02) 40px
+  );
+}
+.problem-visual::after {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:120px;
+  height:120px;
+  border:2px solid rgba(255,107,107,.15);
+  border-radius:50%;
+  animation:pulseRing 3s ease-out infinite;
+}
+@keyframes pulseRing {
+  0%   { transform:translate(-50%,-50%) scale(.8); opacity:1; }
+  100% { transform:translate(-50%,-50%) scale(2); opacity:0; }
+}
+.problem-visual .bug-mark {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'JetBrains Mono',monospace;
+  font-size:48px;
+  color:#ff6b6b;
+  opacity:.9;
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────── */
+@media (max-width:1024px) {
+  .hero { flex-direction:column; gap:48px; }
+  .hero-right { width:100%; max-width:540px; margin:0 auto; }
+  .hero h1 { font-size:48px; }
+  .problem-inner { grid-template-columns:1fr; gap:48px; }
+}
+@media (max-width:640px) {
+  nav { padding:0 20px; height:56px; }
+  .nav-links { display:none; }
+  .hero { padding:60px 20px 40px; }
+  .hero h1 { font-size:36px; }
+  .hero-desc { font-size:16px; }
+  .hero-ctas { flex-direction:column; align-items:stretch; }
+  .btn-primary, .btn-ghost { text-align:center; }
+  .demo-section { padding:40px 20px 60px; }
+  .demo-inner { flex-direction:column; }
+  .demo-sidebar { width:100%; border-right:none; border-bottom:1px solid #1e1e28; padding:12px 0; display:flex; overflow-x:auto; }
+  .demo-sidebar-item { padding:8px 16px; white-space:nowrap; }
+  .problem-section { padding:60px 20px; }
+  .problem-heading { font-size:28px; }
+}
+
+/* ── SCROLLBAR ────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#2a2a38; border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:#3a3a48; }
+</style>
+<style>
+/* ── NEW SECTIONS ─────────────────────────────────────────────────── */
+.p1-section-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* ── FEATURES ─────────────────────────────────────────────────────── */
+.p1-features {
+  padding: 120px 0;
+  border-top: 1px solid #1e1e28;
+}
+
+.p1-features-header {
+  max-width: 640px;
+  margin-bottom: 72px;
+}
+
+.p1-features-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+
+.p1-features-lede {
+  font-size: 17px;
+  color: #8b8b9e;
+  line-height: 1.75;
+}
+
+.p1-features-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.p1-feature {
+  background: #14141b;
+  border: 1px solid #1e1e28;
+  border-radius: 14px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.p1-feature:hover {
+  transform: translateY(-4px);
+  border-color: #2a2a38;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+}
+
+.p1-feature:nth-child(even) {
+  margin-top: 48px;
+}
+
+.p1-feature-visual {
+  margin-bottom: 22px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f0f14;
+  border: 1px solid #1e1e28;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+}
+
+.p1-photo-visual {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  min-height: auto;
+  background: #0a0a0f;
+  border: none;
+}
+
+.p1-photo-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.p1-feature:hover .p1-photo-visual img {
+  transform: scale(1.03);
+}
+
+.p1-upload-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f0f14;
+}
+
+.p1-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #8b8b9e;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.p1-feature-text h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #e2e2e8;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+
+.p1-feature-text p {
+  font-size: 14px;
+  color: #8b8b9e;
+  line-height: 1.65;
+}
+
+/* Mini panels */
+.p1-mini-panel {
+  background: #0f0f14;
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.p1-mini-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #14141b;
+  border-bottom: 1px solid #1e1e28;
+}
+
+.p1-mini-body {
+  padding: 16px;
+}
+
+.p1-stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #8b8b9e;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.p1-stat-row:last-child {
+  border-bottom: none;
+}
+
+.p1-mini-list {
+  padding: 12px;
+}
+
+.p1-mini-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #b0b0c0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 6px;
+}
+
+.p1-mini-item:last-child {
+  margin-bottom: 0;
+}
+
+.p1-sev-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.p1-sev-high .p1-sev-dot {
+  background: #ff6b6b;
+}
+
+.p1-sev-med .p1-sev-dot {
+  background: #f5a623;
+}
+
+.p1-sev-low .p1-sev-dot {
+  background: #4caf50;
+}
+
+.p1-trace-panel {
+  padding: 18px;
+  justify-content: center;
+}
+
+.p1-trace-chain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.p1-trace-node {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #e2e2e8;
+  background: #1e1e28;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid #2a2a38;
+  white-space: nowrap;
+}
+
+.p1-trace-line {
+  flex: 1;
+  height: 1px;
+  background: #2a2a38;
+  min-width: 16px;
+}
+
+.p1-diff-mini {
+  padding: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.p1-diff-line {
+  padding: 1px 0;
+  white-space: pre;
+}
+
+.p1-diff-rem {
+  color: #ff6b6b;
+}
+
+.p1-diff-add {
+  color: #7ee787;
+}
+
+/* ── PROOF-CARRYING FIXES ─────────────────────────────────────────── */
+.p1-proof {
+  padding: 120px 0;
+  border-top: 1px solid #1e1e28;
+  background: #0d0d12;
+}
+
+.p1-proof-inner {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 100px;
+  align-items: start;
+}
+
+.p1-proof-header {
+  position: sticky;
+  top: 120px;
+}
+
+.p1-proof-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+
+.p1-proof-lede {
+  font-size: 17px;
+  color: #8b8b9e;
+  line-height: 1.75;
+}
+
+.p1-proof-visual {
+  background: #14141b;
+  border: 1px solid #1e1e28;
+  border-radius: 16px;
+  padding: 44px;
+}
+
+.p1-state-machine {
+  margin-bottom: 44px;
+}
+
+.p1-state-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.p1-state-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.p1-state-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #2a2a38;
+  background: #0f0f14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.p1-state-node.is-active .p1-state-ring {
+  border-color: #f5a623;
+  box-shadow: 0 0 0 5px rgba(245, 166, 35, 0.1);
+}
+
+.p1-state-node.p1-state-fail.is-active .p1-state-ring {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 5px rgba(255, 107, 107, 0.1);
+}
+
+.p1-state-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #8b8b9e;
+  letter-spacing: 0.04em;
+  transition: color 0.4s ease;
+}
+
+.p1-state-node.is-active .p1-state-label {
+  color: #e2e2e8;
+}
+
+.p1-state-connector {
+  flex: 1;
+  height: 2px;
+  background: #1e1e28;
+  position: relative;
+  margin: 0 10px;
+  transform: translateY(-16px);
+}
+
+.p1-state-connector-fill {
+  position: absolute;
+  inset: 0;
+  background: #f5a623;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.p1-state-alt .p1-state-connector-fill {
+  background: #ff6b6b;
+}
+
+.p1-state-note {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #8b8b9e;
+  margin-top: 28px;
+  letter-spacing: 0.02em;
+}
+
+.p1-proof-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.p1-proof-detail {
+  background: #0f0f14;
+  border: 1px solid #1e1e28;
+  border-radius: 10px;
+  padding: 22px;
+  transition: border-color 0.3s ease;
+}
+
+.p1-proof-detail:hover {
+  border-color: #2a2a38;
+}
+
+.p1-proof-detail h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #e2e2e8;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.p1-proof-detail p {
+  font-size: 13px;
+  color: #8b8b9e;
+  line-height: 1.6;
+}
+
+/* ── MOTION ───────────────────────────────────────────────────────── */
+.nav-wrap {
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+nav {
+  transition: height 0.3s ease;
+}
+
+.p1-nav-scrolled {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.p1-nav-scrolled nav {
+  height: 56px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .announcement {
+    opacity: 0;
+    animation: p1-fadeIn 0.5s ease-out 0.1s forwards;
+  }
+
+  .nav-wrap {
+    opacity: 0;
+    animation: p1-fadeSlideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+  }
+
+  .hero-eyebrow {
+    opacity: 0;
+    animation: p1-fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+  }
+
+  .hero h1 {
+    opacity: 0;
+    animation: p1-fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+  }
+
+  .hero-desc {
+    opacity: 0;
+    animation: p1-fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+  }
+
+  .hero-ctas {
+    opacity: 0;
+    animation: p1-fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+  }
+
+  .hero-right {
+    opacity: 0;
+    animation: p1-fadeLeft 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+  }
+
+  .p1-motion-enabled .p1-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .p1-motion-enabled .p1-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .p1-motion-enabled .p1-features-grid .p1-feature:nth-child(1) {
+    transition-delay: 0ms;
+  }
+
+  .p1-motion-enabled .p1-features-grid .p1-feature:nth-child(2) {
+    transition-delay: 100ms;
+  }
+
+  .p1-motion-enabled .p1-features-grid .p1-feature:nth-child(3) {
+    transition-delay: 200ms;
+  }
+
+  .p1-motion-enabled .p1-features-grid .p1-feature:nth-child(4) {
+    transition-delay: 0ms;
+  }
+
+  .p1-motion-enabled .p1-features-grid .p1-feature:nth-child(5) {
+    transition-delay: 100ms;
+  }
+
+  .p1-motion-enabled .p1-features-grid .p1-feature:nth-child(6) {
+    transition-delay: 200ms;
+  }
+
+  .p1-motion-enabled .p1-proof-details .p1-proof-detail:nth-child(1) {
+    transition-delay: 0ms;
+  }
+
+  .p1-motion-enabled .p1-proof-details .p1-proof-detail:nth-child(2) {
+    transition-delay: 100ms;
+  }
+
+  .p1-motion-enabled .p1-proof-details .p1-proof-detail:nth-child(3) {
+    transition-delay: 200ms;
+  }
+
+  .p1-motion-enabled .p1-proof-details .p1-proof-detail:nth-child(4) {
+    transition-delay: 300ms;
+  }
+}
+
+@keyframes p1-fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes p1-fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes p1-fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes p1-fadeLeft {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .p1-proof-inner {
+    grid-template-columns: 1fr;
+    gap: 56px;
+  }
+
+  .p1-proof-header {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .p1-section-inner {
+    padding: 0 20px;
+  }
+
+  .p1-features {
+    padding: 80px 0;
+  }
+
+  .p1-features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .p1-feature:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .p1-features-heading,
+  .p1-proof-heading {
+    font-size: 28px;
+  }
+
+  .p1-proof {
+    padding: 80px 0;
+  }
+
+  .p1-proof-visual {
+    padding: 28px;
+  }
+
+  .p1-state-track {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .p1-state-connector {
+    width: 2px;
+    height: 28px;
+    margin: 0;
+    transform: none;
+  }
+
+  .p1-state-connector-fill {
+    transform-origin: center top;
+    transform: scaleY(0);
+  }
+
+  .p1-proof-details {
+    grid-template-columns: 1fr;
+  }
+
+  .p1-state-note {
+    margin-top: 20px;
+  }
+}
+/* ── WORKFLOW ─────────────────────────────────────────────────────── */
+.p2-workflow {
+  background: #0d0d12;
+  border-top: 1px solid #1e1e28;
+  padding: 100px 40px;
+  overflow: hidden;
+}
+.p2-workflow-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.p2-workflow-header {
+  max-width: 640px;
+  margin-bottom: 80px;
+}
+.p2-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #f5a623;
+  margin-bottom: 16px;
+}
+.p2-section-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+.p2-section-lead {
+  font-size: 17px;
+  color: #8b8b9e;
+  line-height: 1.75;
+}
+.p2-workflow-timeline {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.p2-workflow-rail {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+}
+.p2-workflow-rail-track {
+  position: absolute;
+  inset: 0;
+  background: #1e1e28;
+}
+.p2-workflow-rail-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: #f5a623;
+  height: 0%;
+  box-shadow: 0 0 14px rgba(245,166,35,.35);
+}
+.p2-workflow-steps {
+  position: relative;
+  z-index: 1;
+}
+.p2-workflow-step {
+  position: relative;
+  width: 50%;
+  padding: 0 60px 100px 0;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+}
+.p2-workflow-step.p2-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.p2-workflow-step:nth-child(even) {
+  margin-left: 50%;
+  padding: 0 0 100px 60px;
+}
+.p2-workflow-step:last-child,
+.p2-workflow-step:nth-child(even):last-child {
+  padding-bottom: 0;
+}
+.p2-workflow-node {
+  position: absolute;
+  right: -9px;
+  top: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0d0d12;
+  border: 2px solid #f5a623;
+  box-shadow: 0 0 0 4px rgba(245,166,35,.08);
+  transition: background .3s, box-shadow .3s;
+  z-index: 2;
+}
+.p2-workflow-step:nth-child(even) .p2-workflow-node {
+  right: auto;
+  left: -9px;
+}
+.p2-workflow-step:hover .p2-workflow-node {
+  background: #f5a623;
+  box-shadow: 0 0 0 8px rgba(245,166,35,.15);
+}
+.p2-workflow-step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #f5a623;
+  display: block;
+  margin-bottom: 8px;
+}
+.p2-workflow-step h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.p2-workflow-step p {
+  font-size: 15px;
+  color: #8b8b9e;
+  line-height: 1.7;
+}
+
+/* ── DOCS ─────────────────────────────────────────────────────────── */
+.p2-docs {
+  background: #0a0a0f;
+  border-top: 1px solid #1e1e28;
+  padding: 100px 40px;
+}
+.p2-docs-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.p2-docs-header {
+  max-width: 640px;
+  margin-bottom: 56px;
+}
+.p2-docs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-bottom: 56px;
+}
+.p2-docs-nav a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #8b8b9e;
+  text-decoration: none;
+  border-bottom: 1px solid #2a2a38;
+  padding-bottom: 2px;
+  transition: color .2s, border-color .2s;
+}
+.p2-docs-nav a:hover {
+  color: #e2e2e8;
+  border-color: #f5a623;
+}
+.p2-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 56px;
+}
+.p2-docs-card {
+  background: #14141b;
+  border: 1px solid #1e1e28;
+  padding: 32px;
+  transition: transform .25s cubic-bezier(.22,1,.36,1), border-color .25s, box-shadow .25s;
+}
+.p2-docs-card:hover {
+  transform: translateY(-4px);
+  border-color: #2a2a38;
+  box-shadow: 0 24px 48px rgba(0,0,0,.35);
+}
+.p2-docs-card-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #f5a623;
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 3px 8px;
+  border: 1px solid rgba(245,166,35,.2);
+  border-radius: 4px;
+}
+.p2-docs-card h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.p2-docs-card p {
+  font-size: 15px;
+  color: #8b8b9e;
+  line-height: 1.65;
+}
+.p2-docs-cta {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ── REVEAL ANIMATION ─────────────────────────────────────────────── */
+.p2-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1);
+}
+.p2-reveal.p2-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.p2-reveal-delay-1 { transition-delay: .1s; }
+.p2-reveal-delay-2 { transition-delay: .2s; }
+.p2-reveal-delay-3 { transition-delay: .3s; }
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .p2-workflow { padding: 60px 20px; }
+  .p2-workflow-header { margin-bottom: 56px; }
+  .p2-section-heading { font-size: 28px; }
+  .p2-workflow-timeline { max-width: 100%; }
+  .p2-workflow-rail { left: 18px; transform: none; }
+  .p2-workflow-step { width: 100%; margin-left: 0 !important; padding: 0 0 64px 50px !important; }
+  .p2-workflow-step:last-child { padding-bottom: 0 !important; }
+  .p2-workflow-node { left: 8px !important; right: auto !important; }
+  .p2-docs { padding: 60px 20px; }
+  .p2-docs-grid { grid-template-columns: 1fr; }
+  .p2-docs-nav { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p2-reveal,
+  .p2-workflow-step,
+  .p2-docs-card {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .p2-workflow-rail-fill {
+    display: none;
+  }
+}
+
+/* ── CTA SECTION ──────────────────────────────────────────────────── */
+.p3-cta-section {
+  position: relative;
+  background: #0a0a0f;
+  border-top: 1px solid #1e1e28;
+  padding: 120px 40px 140px;
+  overflow: hidden;
+}
+.p3-cta-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.p3-cta-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #f5a623;
+  margin-bottom: 20px;
+}
+.p3-cta-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+.p3-cta-sub {
+  font-size: 18px;
+  color: #8b8b9e;
+  line-height: 1.7;
+  max-width: 560px;
+  margin: 0 auto 48px;
+}
+.p3-upload-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.p3-upload-zone {
+  background: #14141b;
+  border: 2px dashed #2a2a38;
+  border-radius: 16px;
+  padding: 48px 32px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  margin-bottom: 24px;
+}
+.p3-upload-zone:hover {
+  border-color: #f5a623;
+  background: #181821;
+  transform: translateY(-2px);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.35);
+}
+.p3-upload-zone.p3-dragover {
+  border-color: #f5a623;
+  background: rgba(245,166,35,0.04);
+  box-shadow: 0 0 0 4px rgba(245,166,35,0.08);
+  transform: translateY(-2px);
+}
+.p3-upload-icon {
+  width: 40px;
+  height: 40px;
+  color: #8b8b9e;
+  margin: 0 auto 16px;
+  transition: color 0.25s;
+}
+.p3-upload-zone:hover .p3-upload-icon {
+  color: #f5a623;
+}
+.p3-upload-text {
+  font-size: 16px;
+  color: #e2e2e8;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+.p3-upload-text strong {
+  font-weight: 600;
+  color: #fff;
+}
+.p3-upload-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #8b8b9e;
+  letter-spacing: 0.02em;
+}
+.p3-file-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #f5a623;
+  margin-top: 12px;
+  min-height: 20px;
+}
+.p3-cta-btn {
+  width: 100%;
+  max-width: 560px;
+  border: none;
+  cursor: pointer;
+}
+.p3-scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #f5a623;
+  box-shadow: 0 0 24px rgba(245,166,35,0.6), 0 0 6px rgba(245,166,35,0.4);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+/* ── FOOTER ───────────────────────────────────────────────────────── */
+.p3-footer {
+  background: #07070a;
+  border-top: 1px solid #1e1e28;
+  padding: 80px 40px 40px;
+}
+.p3-footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.p3-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 64px;
+}
+.p3-footer-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+.p3-footer-logo span {
+  color: #f5a623;
+}
+.p3-footer-desc {
+  font-size: 14px;
+  color: #8b8b9e;
+  line-height: 1.7;
+  max-width: 280px;
+}
+.p3-footer-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+.p3-footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.p3-footer-links a {
+  font-size: 14px;
+  color: #8b8b9e;
+  text-decoration: none;
+  transition: color 0.2s;
+  position: relative;
+  display: inline-block;
+}
+.p3-footer-links a:hover {
+  color: #f5a623;
+}
+.p3-footer-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: #f5a623;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.p3-footer-links a:hover::after {
+  width: 100%;
+}
+.p3-footer-bottom {
+  border-top: 1px solid #1e1e28;
+  padding-top: 24px;
+  text-align: center;
+}
+.p3-footer-bottom p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #8b8b9e;
+}
+
+/* ── REVEALS ──────────────────────────────────────────────────────── */
+.p3-reveal > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.p3-reveal.p3-visible > *:nth-child(1) { transition-delay: 0.04s; }
+.p3-reveal.p3-visible > *:nth-child(2) { transition-delay: 0.10s; }
+.p3-reveal.p3-visible > *:nth-child(3) { transition-delay: 0.16s; }
+.p3-reveal.p3-visible > *:nth-child(4) { transition-delay: 0.22s; }
+.p3-reveal.p3-visible > *:nth-child(5) { transition-delay: 0.28s; }
+.p3-reveal.p3-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── SHAKE ────────────────────────────────────────────────────────── */
+@keyframes p3-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.p3-upload-zone.p3-shake {
+  animation: p3-shake 0.4s ease-in-out;
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .p3-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .p3-cta-section {
+    padding: 80px 20px 100px;
+  }
+  .p3-cta-heading {
+    font-size: 32px;
+  }
+  .p3-cta-sub {
+    font-size: 16px;
+  }
+  .p3-upload-zone {
+    padding: 36px 20px;
+  }
+  .p3-footer {
+    padding: 60px 20px 32px;
+  }
+  .p3-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    margin-bottom: 48px;
+  }
+  .p3-footer-desc {
+    max-width: 100%;
+  }
+}
+
+/* ── MOTION REDUCTION ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .p3-reveal > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .p3-scan-line {
+    display: none;
+  }
+  .p3-upload-zone {
+    transition: none;
+  }
+}
+
+</style>
+<style>/* nova: the page never scrolls sideways */html,body{overflow-x:clip}</style></head>
+<body id="top">
+
+<!-- ANNOUNCEMENT -->
+<div class="announcement">
+  <strong>NEW:</strong> Proof-carrying verification now supports pytest, unittest, and doctests. <a href="#demo">See it in action.</a>
+</div>
+
+<!-- NAVIGATION -->
+<div class="nav-wrap">
+  <nav>
+    <a href="#top" class="nav-logo">Repo<span>Lens</span></a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#workflow">Workflow</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#docs">Documentation</a></li>
+      <li><a href="#debug" class="nav-cta" id="nav-start-debugging">Start Debugging</a></li>
+    </ul>
+  </nav>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">AI-Powered Python Debugging</p>
+    <h1>Find the bug.<br>Understand the cause.<br><em>Prove the fix.</em></h1>
+    <p class="hero-desc">
+      RepoLens is an intelligent debugging assistant for Python repositories.
+      Upload your code, and let our engine inspect every file for potential issues,
+      trace root causes, and generate verified fixes backed by real test execution.
+      No guesswork. No unproven patches. Just proof.
+    </p>
+    <div class="hero-ctas">
+      <a href="#debug" class="btn-primary">Upload Repository</a>
+      <a href="#workflow" class="btn-ghost">See How It Works</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="floating-panel">
+      <div class="panel-header">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="panel-title">verified_fix.py -- diff</span>
+      </div>
+      <div class="panel-body">
+        <div class="diff-scroll">
+          <span class="diff-label label-verified">Verified Fix</span>
+          <div class="diff-line diff-rem"><span class="diff-num">14</span><span class="diff-code">-    if user_input == None:</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">14</span><span class="diff-code">+    if user_input is None:</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">15</span><span class="diff-code">         return default_value</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">16</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">17</span><span class="diff-code">     try:</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">18</span><span class="diff-code">-        result = int(user_input) / 0</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">18</span><span class="diff-code">+        result = int(user_input) / divisor</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">19</span><span class="diff-code">         return result</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">20</span><span class="diff-code">     except ValueError:</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">21</span><span class="diff-code">+        logger.warning("Invalid input: %s", user_input)</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">22</span><span class="diff-code">         raise CustomValidationError()</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num"></span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">34</span><span class="diff-code"> def process_batch(items):</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">35</span><span class="diff-code">-    for i in range(len(items)):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">35</span><span class="diff-code">+    for item in items:</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">36</span><span class="diff-code">-        handle_item(items[i])</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">36</span><span class="diff-code">+        handle_item(item)</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">37</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">38</span><span class="diff-code"> def validate_schema(data):</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">39</span><span class="diff-code">-    return json.loads(data)  # unsafe</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">39</span><span class="diff-code">+    return json.loads(data, cls=SafeDecoder)</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">40</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">52</span><span class="diff-code"> class DataProcessor:</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">53</span><span class="diff-code">-    def __init__(self):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">53</span><span class="diff-code">+    def __init__(self, max_size=1000):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">54</span><span class="diff-code">+        self.max_size = max_size</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">55</span><span class="diff-code">         self.cache = {}</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">56</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-add"><span class="diff-num">57</span><span class="diff-code">+    def _check_bounds(self, key):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">58</span><span class="diff-code">+        if len(self.cache) >= self.max_size:</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">59</span><span class="diff-code">+            self._evict_oldest()</span></div>
+          <div class="diff-status">
+            3/3 tests passed. Fix verified.
+          </div>
+          <!-- duplicate for seamless scroll -->
+          <div style="margin-top:24px;"><span class="diff-label label-verified">Verified Fix</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">14</span><span class="diff-code">-    if user_input == None:</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">14</span><span class="diff-code">+    if user_input is None:</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">15</span><span class="diff-code">         return default_value</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">16</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">17</span><span class="diff-code">     try:</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">18</span><span class="diff-code">-        result = int(user_input) / 0</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">18</span><span class="diff-code">+        result = int(user_input) / divisor</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">19</span><span class="diff-code">         return result</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">20</span><span class="diff-code">     except ValueError:</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">21</span><span class="diff-code">+        logger.warning("Invalid input: %s", user_input)</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">22</span><span class="diff-code">         raise CustomValidationError()</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num"></span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">34</span><span class="diff-code"> def process_batch(items):</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">35</span><span class="diff-code">-    for i in range(len(items)):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">35</span><span class="diff-code">+    for item in items:</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">36</span><span class="diff-code">-        handle_item(items[i])</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">36</span><span class="diff-code">+        handle_item(item)</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">37</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">38</span><span class="diff-code"> def validate_schema(data):</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">39</span><span class="diff-code">-    return json.loads(data)  # unsafe</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">39</span><span class="diff-code">+    return json.loads(data, cls=SafeDecoder)</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">40</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">52</span><span class="diff-code"> class DataProcessor:</span></div>
+          <div class="diff-line diff-rem"><span class="diff-num">53</span><span class="diff-code">-    def __init__(self):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">53</span><span class="diff-code">+    def __init__(self, max_size=1000):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">54</span><span class="diff-code">+        self.max_size = max_size</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">55</span><span class="diff-code">         self.cache = {}</span></div>
+          <div class="diff-line diff-ctx"><span class="diff-num">56</span><span class="diff-code"></span></div>
+          <div class="diff-line diff-add"><span class="diff-num">57</span><span class="diff-code">+    def _check_bounds(self, key):</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">58</span><span class="diff-code">+        if len(self.cache) >= self.max_size:</span></div>
+          <div class="diff-line diff-add"><span class="diff-num">59</span><span class="diff-code">+            self._evict_oldest()</span></div>
+          <div class="diff-status">
+            3/3 tests passed. Fix verified.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO SECTION -->
+<section class="demo-section" id="demo">
+  <div class="demo-tabs">
+    <button class="demo-tab active" data-tab="0">01  Upload</button>
+    <button class="demo-tab" data-tab="1">02  Analyse</button>
+    <button class="demo-tab" data-tab="2">03  Inspect</button>
+    <button class="demo-tab" data-tab="3">04  Propose</button>
+    <button class="demo-tab" data-tab="4">05  Verify</button>
+  </div>
+
+  <div class="demo-content">
+    <div class="demo-inner">
+      <div class="demo-sidebar">
+        <div class="demo-sidebar-item active">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v1H3v10h10V7h1v7H2V2zm9 0v1h2.293L8 6.293 8.707 7 14 1.707V4h1V1h-4z"/></svg>
+          api/
+        </div>
+        <div class="demo-sidebar-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v1H3v10h10V7h1v7H2V2zm9 0v1h2.293L8 6.293 8.707 7 14 1.707V4h1V1h-4z"/></svg>
+          core/
+        </div>
+        <div class="demo-sidebar-item active">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12h10V4.5L9.5 2H3zm0-1h6.5L14 4.5V15H2V1z"/></svg>
+          handlers.py
+        </div>
+        <div class="demo-sidebar-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12h10V4.5L9.5 2H3zm0-1h6.5L14 4.5V15H2V1z"/></svg>
+          models.py
+        </div>
+        <div class="demo-sidebar-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12h10V4.5L9.5 2H3zm0-1h6.5L14 4.5V15H2V1z"/></svg>
+          utils.py
+        </div>
+        <div class="demo-sidebar-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v1H3v10h10V7h1v7H2V2zm9 0v1h2.293L8 6.293 8.707 7 14 1.707V4h1V1h-4z"/></svg>
+          tests/
+        </div>
+        <div class="demo-sidebar-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12h10V4.5L9.5 2H3zm0-1h6.5L14 4.5V15H2V1z"/></svg>
+          requirements.txt
+        </div>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column;">
+        <div class="demo-main">
+          <div class="demo-code" id="demoCode">
+<span class="ln">1</span><span class="cm"># handlers.py - Request processing layer</span>
+<span class="ln">2</span><span class="kw">import</span> json
+<span class="ln">3</span><span class="kw">import</span> logging
+<span class="ln">4</span><span class="kw">from</span> typing <span class="kw">import</span> Optional, Dict, Any
+<span class="ln">5</span>
+<span class="ln">6</span><span class="kw">class</span> <span class="fn">RequestHandler</span>:
+<span class="ln">7</span>    <span class="cm">"""Handles incoming API requests with validation."""</span>
+<span class="ln">8</span>
+<span class="ln">9</span>    <span class="kw">def</span> <span class="fn">__init__</span>(self, config: Dict[str, Any]):
+<span class="ln">10</span>        self.config = config
+<span class="ln">11</span>        self.logger = logging.getLogger(__name__)
+<span class="ln">12</span>
+<span class="ln">13</span>    <span class="kw">def</span> <span class="fn">parse_input</span>(self, raw_data: <span class="nb">bytes</span>) -> Optional[Dict]:
+<span class="ln">14</span>        <span class="cm">"""Parse and validate incoming request data."""</span>
+<span class="ln">15</span>        <span class="kw">if</span> raw_data == <span class="nb">None</span>:
+<span class="ln">16</span>            <span class="kw">return</span> <span class="nb">None</span>
+<span class="ln">17</span>
+<span class="ln">18</span>        <span class="kw">try</span>:
+<span class="ln">19</span>            decoded = raw_data.decode(<span class="st">'utf-8'</span>)
+<span class="ln">20</span>            payload = json.loads(decoded)
+<span class="ln">21</span>            <span class="kw">return</span> self.<span class="fn">_validate_schema</span>(payload)
+<span class="ln">22</span>        <span class="kw">except</span> (json.JSONDecodeError, <span class="nb">UnicodeDecodeError</span>):
+<span class="ln">23</span>            self.logger.error(<span class="st">"Failed to parse request"</span>)
+<span class="ln">24</span>            <span class="kw">return</span> <span class="nb">None</span>
+<span class="ln">25</span>
+<span class="ln">26</span>    <span class="kw">def</span> <span class="fn">_validate_schema</span>(self, data: Dict) -> Dict:
+<span class="ln">27</span>        <span class="cm">"""Ensure required fields are present."""</span>
+<span class="ln">28</span>        required = self.config.get(<span class="st">'required_fields'</span>, [])
+<span class="ln">29</span>        <span class="kw">for</span> field <span class="kw">in</span> required:
+<span class="ln">30</span>            <span class="kw">if</span> field <span class="kw">not in</span> data:
+<span class="ln">31</span>                <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">f"Missing field: {field}"</span>)
+<span class="ln">32</span>        <span class="kw">return</span> data
+          </div>
+        </div>
+        <div class="demo-console">
+          <span class="console-prompt">$</span> repolens analyse --repo ./project.zip<br>
+          <span class="console-prompt">></span> Scanning 47 files...<br>
+          <span class="console-prompt">></span> Found <span class="console-warn">3 issues</span> in handlers.py<br>
+          <span class="console-prompt">></span> Line 15: Identity comparison with None using <span class="console-err">==</span> instead of <span class="console-warn">is</span><br>
+          <span class="console-prompt">></span> Line 23: Bare exception handler suppresses UnicodeDecodeError silently<br>
+          <span class="console-prompt">></span> Generating fix proposal... <span style="color:#4caf50;">done</span><br>
+          <span class="console-prompt">$</span> repolens verify --fix 15<br>
+          <span class="console-prompt">></span> Running regression tests...<br>
+          <span class="console-prompt">></span> test_parse_valid_json ... <span style="color:#4caf50;">PASS</span><br>
+          <span class="console-prompt">></span> test_parse_empty_body ... <span style="color:#4caf50;">PASS</span><br>
+          <span class="console-prompt">></span> test_parse_malformed ... <span style="color:#4caf50;">PASS</span><br>
+          <span class="console-prompt">></span> <span style="color:#f5a623;">Fix verified. 3/3 tests passed.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE PROBLEM -->
+<section class="problem-section" id="workflow">
+  <div class="problem-inner">
+    <div>
+      <p class="problem-label">The Problem</p>
+      <h2 class="problem-heading">AI suggests fixes.<br>But does it prove them?</h2>
+      <div class="problem-body">
+        <p>
+          Every developer has received an AI-generated patch that looks correct but breaks production.
+          The gap between suggestion and verification is where bugs hide, where trust erodes, and where
+          teams waste hours manually testing every proposed change.
+        </p>
+        <p>
+          RepoLens closes that gap. We do not just identify what is wrong, or propose what might work.
+          We execute the fix against your existing test suite, report genuine pass or fail results,
+          and surface proof that the change is sound before you ever merge it.
+        </p>
+        <p>
+          Proof-carrying debugging means every verified fix comes with evidence you can inspect,
+          share, and audit. Suggested, applied, tested, verified, or failed. Each state is explicit,
+          tracked, and never misrepresented.
+        </p>
+      </div>
+    </div>
+    <div class="problem-visual" data-photo="Dark terminal screen showing Python traceback in red and green diff highlighting, shallow depth of field, cool ambient light from the display, no text overlays or logos visible, 50mm lens, moody developer workspace" style="overflow:hidden"><img src="./assets/dark-terminal-screen-showing-python-traceback.jpg" alt="Dark terminal screen showing Python traceback in red and green diff highlighting, shallow depth of field, cool ambient light from the display, no text overlays or logos visible, 50mm lens, moody developer workspace" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+      <div class="bug-mark">!</div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* smooth-scroll offset for sticky nav */
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var href = a.getAttribute('href');
+    if (!href || href === '#') return;
+    var target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    var navH = document.querySelector('.nav-wrap') ? document.querySelector('.nav-wrap').offsetHeight : 64;
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - navH - 12, behavior: 'smooth' });
+  });
+});
+
+/* tab switching */
+const tabs = document.querySelectorAll('.demo-tab');
+const codeBlock = document.getElementById('demoCode');
+const snippets = [
+`# handlers.py - Request processing layer
+import json
+import logging
+from typing import Optional, Dict, Any
+
+class RequestHandler:
+    """Handles incoming API requests with validation."""
+
+    def __init__(self, config: Dict[str, Any]):
+        self.config = config
+        self.logger = logging.getLogger(__name__)
+
+    def parse_input(self, raw_data: bytes) -> Optional[Dict]:
+        """Parse and validate incoming request data."""
+        if raw_data == None:
+            return None
+
+        try:
+            decoded = raw_data.decode('utf-8')
+            payload = json.loads(decoded)
+            return self._validate_schema(payload)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            self.logger.error("Failed to parse request")
+            return None
+
+    def _validate_schema(self, data: Dict) -> Dict:
+        """Ensure required fields are present."""
+        required = self.config.get('required_fields', [])
+        for field in required:
+            if field not in data:
+                raise ValueError(f"Missing field: {field}")
+        return data`,
+
+`# analysis_engine.py - Static analysis core
+import ast
+from dataclasses import dataclass
+from typing import List
+
+@dataclass
+class Finding:
+    severity: str
+    file: str
+    line: int
+    message: str
+    category: str
+
+class StaticAnalyzer:
+    def __init__(self, source: str, filename: str):
+        self.source = source
+        self.filename = filename
+        self.findings: List[Finding] = []
+
+    def analyze(self) -> List[Finding]:
+        tree = ast.parse(self.source)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Compare):
+                self._check_identity(node)
+            elif isinstance(node, ast.ExceptHandler):
+                self._check_bare_except(node)
+        return self.findings`,
+
+`# inspector.py - Root cause explorer
+class RootCauseExplorer:
+    def trace(self, finding: Finding, tree: ast.AST):
+        """Build a chain of causality from symptom to origin."""
+        chain = []
+        node = finding.node
+
+        while node:
+            ctx = self._context_for(node)
+            chain.append({
+                'type': type(node).__name__,
+                'line': getattr(node, 'lineno', 0),
+                'context': ctx
+            })
+            node = self._parent_of(node)
+
+        return {
+            'finding': finding,
+            'chain': list(reversed(chain)),
+            'recommendation': self._recommend(finding)
+        }`,
+
+`# fix_generator.py - AI-assisted patch generation
+class FixGenerator:
+    def propose(self, finding: Finding, context: Dict) -> Patch:
+        """Generate a minimal, correct patch with explanation."""
+        template = self._select_template(finding.category)
+        patch = template.apply(finding, context)
+
+        return Patch(
+            diff=patch.diff,
+            explanation=patch.explanation,
+            confidence=patch.confidence,
+            tests_affected=self._affected_tests(patch)
+        )`,
+
+`# verifier.py - Test execution and validation
+class FixVerifier:
+    def verify(self, patch: Patch, repo_path: str) -> Verification:
+        """Execute tests and report genuine results."""
+        self._apply_patch(patch, repo_path)
+
+        results = self._run_tests(repo_path)
+        all_passed = all(r.passed for r in results)
+
+        return Verification(
+            status='verified' if all_passed else 'failed',
+            test_results=results,
+            coverage_delta=self._coverage_diff(repo_path),
+            rollback_hash=self._snapshot(repo_path)
+        )`
+];
+
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    // simple syntax highlight simulation
+    let raw = snippets[i] || snippets[0];
+    // wrap in spans for display
+    let html = raw.split('\n').map((line, idx) => {
+      let num = `<span class="ln">${idx+1}</span>`;
+      let colored = line
+        .replace(/(#.*)/g, '<span class="cm">$1</span>')
+        .replace(/\b(def|class|import|from|return|if|else|elif|for|in|while|try|except|raise|with|as|pass|None|True|False|and|or|not|is)\b/g, '<span class="kw">$1</span>')
+        .replace(/\b(self|__init__|__name__|super|type|isinstance|len|range|getattr|hasattr)\b/g, '<span class="nb">$1</span>')
+        .replace(/('.*?')/g, '<span class="st">$1</span>')
+        .replace(/(".*?")/g, '<span class="st">$1</span>')
+        .replace(/\b([A-Z][a-zA-Z0-9_]*)\b/g, '<span class="fn">$1</span>');
+      return num + colored;
+    }).join('\n');
+    codeBlock.innerHTML = html;
+  });
+});
+</script>
+
+
+<section class="p1-features" id="features">
+  <div class="p1-section-inner">
+    <div class="p1-features-header">
+      <p class="hero-eyebrow p1-reveal">Capabilities</p>
+      <h2 class="p1-features-heading p1-reveal">A complete debugging environment, in your browser.</h2>
+      <p class="p1-features-lede p1-reveal">From upload to verification, every tool you need to find, understand, and fix issues lives in one integrated workflow.</p>
+    </div>
+
+    <div class="p1-features-grid">
+      <div class="p1-feature p1-reveal">
+        <div class="p1-feature-visual">
+          <div class="p1-mini-panel">
+            <div class="p1-mini-header">
+              <span class="dot dot-r"></span>
+              <span class="dot dot-y"></span>
+              <span class="dot dot-g"></span>
+              <span class="panel-title">repo-overview</span>
+            </div>
+            <div class="p1-mini-body">
+              <div class="p1-stat-row"><span>Files</span><span>47</span></div>
+              <div class="p1-stat-row"><span>Issues</span><span style="color:#f5a623;">3</span></div>
+              <div class="p1-stat-row"><span>Coverage</span><span style="color:#7ee787;">82%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="p1-feature-text">
+          <h3>Repository Dashboard</h3>
+          <p>See every module, dependency, and metric at a glance before you open a single file.</p>
+        </div>
+      </div>
+
+      <div class="p1-feature p1-reveal">
+        <div class="p1-feature-visual p1-upload-visual">
+          <div class="p1-upload-zone">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8b8b9e" stroke-width="1.5" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Drop .zip here</span>
+          </div>
+        </div>
+        <div class="p1-feature-text">
+          <h3>Drag &amp; Drop Upload</h3>
+          <p>Upload an entire Python project in seconds. No GitHub permissions, no manual setup.</p>
+        </div>
+      </div>
+
+      <div class="p1-feature p1-reveal">
+        <div class="p1-feature-visual p1-photo-visual">
+          <img src="./assets/dual-monitor-code-dark-office.jpg" alt="Dual monitors in a dark office displaying Python code and file trees, ambient screen glow, shallow depth of field" loading="lazy">
+        </div>
+        <div class="p1-feature-text">
+          <h3>File Explorer</h3>
+          <p>Browse repository structure with syntax-highlighted code, inline breadcrumbs, and instant search across every module.</p>
+        </div>
+      </div>
+
+      <div class="p1-feature p1-reveal">
+        <div class="p1-feature-visual">
+          <div class="p1-mini-panel">
+            <div class="p1-mini-list">
+              <div class="p1-mini-item p1-sev-high"><span class="p1-sev-dot"></span>Identity comparison</div>
+              <div class="p1-mini-item p1-sev-med"><span class="p1-sev-dot"></span>Bare except clause</div>
+              <div class="p1-mini-item p1-sev-low"><span class="p1-sev-dot"></span>Unused import</div>
+            </div>
+          </div>
+        </div>
+        <div class="p1-feature-text">
+          <h3>Findings Dashboard</h3>
+          <p>Filter by severity, category, or file. Every issue is pinned to a line number with a confidence score.</p>
+        </div>
+      </div>
+
+      <div class="p1-feature p1-reveal">
+        <div class="p1-feature-visual">
+          <div class="p1-mini-panel p1-trace-panel">
+            <div class="p1-trace-chain">
+              <div class="p1-trace-node">Compare</div>
+              <div class="p1-trace-line"></div>
+              <div class="p1-trace-node">If</div>
+              <div class="p1-trace-line"></div>
+              <div class="p1-trace-node">Function</div>
+            </div>
+          </div>
+        </div>
+        <div class="p1-feature-text">
+          <h3>Root Cause Explorer</h3>
+          <p>Trace backwards from symptom to source through the call graph, not just the stack trace.</p>
+        </div>
+      </div>
+
+      <div class="p1-feature p1-reveal">
+        <div class="p1-feature-visual">
+          <div class="p1-mini-panel">
+            <div class="p1-diff-mini">
+              <div class="p1-diff-line p1-diff-rem">- if x == None:</div>
+              <div class="p1-diff-line p1-diff-add">+ if x is None:</div>
+            </div>
+          </div>
+        </div>
+        <div class="p1-feature-text">
+          <h3>Reviewable Code Diffs</h3>
+          <p>Inspect every proposed change in a side-by-side or unified diff before you approve a single line.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="p1-proof" id="proof">
+  <div class="p1-section-inner p1-proof-inner">
+    <div class="p1-proof-header">
+      <p class="hero-eyebrow p1-reveal">Proof-Carrying Fixes</p>
+      <h2 class="p1-proof-heading p1-reveal">Suggested is not verified.<br>Verified is proven.</h2>
+      <p class="p1-proof-lede p1-reveal">Most tools stop at the patch. RepoLens runs your actual test suite against every change and reports genuine pass or fail results. The state of every fix is explicit, tracked, and honest.</p>
+    </div>
+
+    <div class="p1-proof-visual p1-reveal">
+      <div class="p1-state-machine" id="stateMachine">
+        <div class="p1-state-track">
+          <div class="p1-state-node" data-state="Suggested">
+            <div class="p1-state-ring"></div>
+            <div class="p1-state-label">Suggested</div>
+          </div>
+          <div class="p1-state-connector">
+            <div class="p1-state-connector-fill" id="conn1"></div>
+          </div>
+          <div class="p1-state-node" data-state="Applied">
+            <div class="p1-state-ring"></div>
+            <div class="p1-state-label">Applied</div>
+          </div>
+          <div class="p1-state-connector">
+            <div class="p1-state-connector-fill" id="conn2"></div>
+          </div>
+          <div class="p1-state-node" data-state="Tested">
+            <div class="p1-state-ring"></div>
+            <div class="p1-state-label">Tested</div>
+          </div>
+          <div class="p1-state-connector">
+            <div class="p1-state-connector-fill" id="conn3"></div>
+          </div>
+          <div class="p1-state-node" data-state="Verified">
+            <div class="p1-state-ring"></div>
+            <div class="p1-state-label">Verified</div>
+          </div>
+          <div class="p1-state-connector p1-state-alt">
+            <div class="p1-state-connector-fill" id="conn4"></div>
+          </div>
+          <div class="p1-state-node p1-state-fail" data-state="Failed">
+            <div class="p1-state-ring"></div>
+            <div class="p1-state-label">Failed</div>
+          </div>
+        </div>
+        <div class="p1-state-note">Test execution determines the final state. No guesswork. No marketing claims.</div>
+      </div>
+
+      <div class="p1-proof-details">
+        <div class="p1-proof-detail p1-reveal">
+          <h4>Suggested</h4>
+          <p>AI proposes a minimal patch based on static analysis and the root cause chain.</p>
+        </div>
+        <div class="p1-proof-detail p1-reveal">
+          <h4>Applied</h4>
+          <p>The patch is written to a temporary working copy, ready for isolated test execution.</p>
+        </div>
+        <div class="p1-proof-detail p1-reveal">
+          <h4>Tested</h4>
+          <p>Your existing pytest, unittest, and doctest suites run against the modified code.</p>
+        </div>
+        <div class="p1-proof-detail p1-reveal">
+          <h4>Verified</h4>
+          <p>All tests pass. Coverage is stable or improved. The fix earns a signed verification hash.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="p2-workflow p2-reveal" id="process">
+  <div class="p2-workflow-inner">
+    <div class="p2-workflow-header p2-reveal">
+      <p class="p2-eyebrow">End to End</p>
+      <h2 class="p2-section-heading">Five steps to certainty.</h2>
+      <p class="p2-section-lead">Upload, analyse, inspect, propose, and verify. RepoLens guides you from raw repository to proven fix without leaving the browser.</p>
+    </div>
+    <div class="p2-workflow-timeline">
+      <div class="p2-workflow-rail">
+        <div class="p2-workflow-rail-track"></div>
+        <div class="p2-workflow-rail-fill" id="p2WorkflowFill"></div>
+      </div>
+      <div class="p2-workflow-steps">
+        <article class="p2-workflow-step p2-reveal p2-reveal-delay-1">
+          <div class="p2-workflow-node"></div>
+          <span class="p2-workflow-step-num">01</span>
+          <h3>Upload</h3>
+          <p>Drag your Python repository ZIP onto the dropzone. RepoLens unpacks the archive, builds a file tree, and indexes every module for analysis. No configuration files needed.</p>
+        </article>
+        <article class="p2-workflow-step p2-reveal p2-reveal-delay-2">
+          <div class="p2-workflow-node"></div>
+          <span class="p2-workflow-step-num">02</span>
+          <h3>Analyse</h3>
+          <p>The static analysis engine scans every Python file for anti-patterns, type mismatches, bare exception handlers, and identity comparison bugs. Findings are ranked by severity and mapped to exact line numbers.</p>
+        </article>
+        <article class="p2-workflow-step p2-reveal p2-reveal-delay-3">
+          <div class="p2-workflow-node"></div>
+          <span class="p2-workflow-step-num">03</span>
+          <h3>Inspect</h3>
+          <p>Select any finding to open the Root Cause Explorer. Trace the issue from symptom to source across function calls and module boundaries, with full context visible in the side panel.</p>
+        </article>
+        <article class="p2-workflow-step p2-reveal">
+          <div class="p2-workflow-node"></div>
+          <span class="p2-workflow-step-num">04</span>
+          <h3>Propose</h3>
+          <p>Review a generated fix presented as a unified diff. Each proposal includes an explanation of the change, confidence level, and a list of affected tests before you apply it.</p>
+        </article>
+        <article class="p2-workflow-step p2-reveal">
+          <div class="p2-workflow-node"></div>
+          <span class="p2-workflow-step-num">05</span>
+          <h3>Verify</h3>
+          <p>RepoLens runs your test suite against the patched code. Only fixes that pass every test are promoted to Verified. Failed fixes roll back automatically, leaving your repository clean.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="p2-docs" id="docs">
+  <div class="p2-docs-inner">
+    <div class="p2-docs-header p2-reveal">
+      <p class="p2-eyebrow">Documentation</p>
+      <h2 class="p2-section-heading">Built on your test stack.</h2>
+      <p class="p2-section-lead">RepoLens runs your existing suite to prove every fix. No new DSL to learn, no extra dependencies to install.</p>
+    </div>
+    <nav class="p2-docs-nav p2-reveal">
+      <a href="#demo">Running Your First Analysis</a>
+      <a href="#workflow">Verification Deep-Dive</a>
+      <a href="#process">Full Pipeline</a>
+    </nav>
+    <div class="p2-docs-grid">
+      <div class="p2-docs-card p2-reveal p2-reveal-delay-1">
+        <span class="p2-docs-card-tag">Framework</span>
+        <h3>pytest</h3>
+        <p>Discover and execute pytest suites with fixture support, parametrised tests, and coverage reporting.</p>
+      </div>
+      <div class="p2-docs-card p2-reveal p2-reveal-delay-2">
+        <span class="p2-docs-card-tag">Standard Library</span>
+        <h3>unittest</h3>
+        <p>Full compatibility with standard library TestCase classes, test runners, and suite composition.</p>
+      </div>
+      <div class="p2-docs-card p2-reveal p2-reveal-delay-3">
+        <span class="p2-docs-card-tag">Inline</span>
+        <h3>doctests</h3>
+        <p>Verify interactive examples in docstrings alongside your main test suite, with clear pass or fail results.</p>
+      </div>
+    </div>
+    <div class="p2-docs-cta p2-reveal">
+      <a href="#demo" class="btn-primary">Explore the Demo</a>
+      <a href="#process" class="btn-ghost">Review the Workflow</a>
+    </div>
+  </div>
+</section>
+<section class="p3-cta-section" id="debug">
+  <div class="p3-cta-inner p3-reveal">
+    <p class="p3-cta-eyebrow">Get Started</p>
+    <h2 class="p3-cta-heading">Upload your repository.<br>Find the issues. Prove the fix.</h2>
+    <p class="p3-cta-sub">Drag a ZIP file containing your Python project, or select one from your machine. RepoLens handles the rest.</p>
+
+    <div class="p3-upload-wrap">
+      <input type="file" id="p3-fileInput" accept=".zip,application/zip" style="display:none">
+      <div class="p3-upload-zone" id="p3-uploadZone" role="button" tabindex="0" aria-label="Upload repository ZIP file">
+        <svg class="p3-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <p class="p3-upload-text"><strong>Select a ZIP file</strong> or drag it here</p>
+        <p class="p3-upload-meta">Python 3.8 and above. Maximum file size 50 MB.</p>
+        <p class="p3-file-name" id="p3-fileName"></p>
+      </div>
+      <button class="btn-primary p3-cta-btn" id="p3-startBtn" type="button">Start Debugging</button>
+    </div>
+  </div>
+  <div class="p3-scan-line" id="p3-scanLine"></div>
+</section>
+
+<footer class="p3-footer" id="footer">
+  <div class="p3-footer-inner">
+    <div class="p3-footer-grid p3-reveal">
+      <div class="p3-footer-brand">
+        <a href="#top" class="p3-footer-logo">Repo<span>Lens</span></a>
+        <p class="p3-footer-desc">AI-powered Python debugging assistant. Find the bug, understand the cause, and prove the fix with verified test execution.</p>
+      </div>
+      <div class="p3-footer-col">
+        <h4 class="p3-footer-label">Product</h4>
+        <ul class="p3-footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#debug">Start Debugging</a></li>
+        </ul>
+      </div>
+      <div class="p3-footer-col">
+        <h4 class="p3-footer-label">Resources</h4>
+        <ul class="p3-footer-links">
+          <li><a href="#docs">Documentation</a></li>
+          <li><a href="#demo">Example Reports</a></li>
+          <li><a href="#footer">Support</a></li>
+        </ul>
+      </div>
+      <div class="p3-footer-col">
+        <h4 class="p3-footer-label">Legal</h4>
+        <ul class="p3-footer-links">
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#terms">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="p3-footer-bottom p3-reveal">
+      <span id="privacy"></span><span id="terms"></span>
+      <p>© 2025 RepoLens. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+<script>
+;(() => {
+(function() {
+  'use strict';
+
+  // Enable motion
+  document.body.classList.add('p1-motion-enabled');
+
+  // Nav scroll state
+  const navWrap = document.querySelector('.nav-wrap');
+  let ticking = false;
+
+  function updateNav() {
+    if (!navWrap) return;
+    var y = window.scrollY || window.pageYOffset;
+    if (y > 40) {
+      navWrap.classList.add('p1-nav-scrolled');
+    } else {
+      navWrap.classList.remove('p1-nav-scrolled');
+    }
+  }
+
+  // Scroll-driven state machine
+  const proofSection = document.getElementById('proof');
+  const stateMachine = document.getElementById('stateMachine');
+  const connFills = [
+    document.getElementById('conn1'),
+    document.getElementById('conn2'),
+    document.getElementById('conn3'),
+    document.getElementById('conn4')
+  ];
+  const stateNodes = document.querySelectorAll('.p1-state-node');
+
+  function clamp(n, min, max) {
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function isMobile() {
+    return window.innerWidth <= 640;
+  }
+
+  function updateProofProgress() {
+    if (!proofSection || !stateMachine) return;
+
+    var rect = proofSection.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var start = vh * 0.85;
+    var end = vh * 0.15;
+    var range = start - end;
+    var progress = (start - rect.top) / range;
+    progress = clamp(progress, 0, 1);
+
+    var raw = progress * 8;
+
+    stateNodes.forEach(function(node, i) {
+      var idx = i * 2;
+      if (raw >= idx) {
+        node.classList.add('is-active');
+      } else {
+        node.classList.remove('is-active');
+      }
+    });
+
+    connFills.forEach(function(fill, i) {
+      if (!fill) return;
+      var idx = i * 2 + 1;
+      var local = clamp(raw - idx, 0, 1);
+      if (isMobile()) {
+        fill.style.transform = 'scaleY(' + local + ')';
+      } else {
+        fill.style.transform = 'scaleX(' + local + ')';
+      }
+    });
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        updateNav();
+        updateProofProgress();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Reveal on scroll
+  var revealEls = document.querySelectorAll('.p1-reveal');
+  if (revealEls.length && 'IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function(el) {
+      revealObserver.observe(el);
+    });
+  }
+
+  // Sidebar items interaction
+  var sidebarItems = document.querySelectorAll('.demo-sidebar-item');
+  if (sidebarItems.length) {
+    sidebarItems.forEach(function(item) {
+      item.addEventListener('click', function() {
+        sidebarItems.forEach(function(s) {
+          s.classList.remove('active');
+        });
+        this.classList.add('active');
+      });
+    });
+  }
+
+  // Initial run
+  onScroll();
+})();
+})();
+;(() => {
+/* workflow timeline scroll-driven fill */
+(function() {
+  var fill = document.getElementById('p2WorkflowFill');
+  var section = document.querySelector('.p2-workflow');
+  if (!fill || !section) return;
+
+  function updateFill() {
+    var rect = section.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var start = vh * 0.75;
+    var end = -section.offsetHeight + vh * 0.25;
+    var range = start - end;
+    var current = start - rect.top;
+    var progress = current / range;
+    progress = Math.max(0, Math.min(1, progress));
+    fill.style.height = (progress * 100) + '%';
+  }
+
+  window.addEventListener('scroll', updateFill, { passive: true });
+  updateFill();
+})();
+
+/* reveal on scroll */
+(function() {
+  var reveals = document.querySelectorAll('.p2-reveal');
+  if (!reveals.length) return;
+
+  if (!window.IntersectionObserver) {
+    reveals.forEach(function(el) { el.classList.add('p2-visible'); });
+    return;
+  }
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('p2-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(function(el) { observer.observe(el); });
+})();
+})();
+;(() => {
+(function() {
+  'use strict';
+
+  /* ── CONFIG ─────────────────────────────────────────────── */
+  /* Use relative paths so the preview proxy rewrites them correctly.
+     Root-relative /api/… ignores <base href>; relative api/… respects it. */
+  function apiUrl(p) { return p.replace(/^\//, ''); }
+
+  /* Reveal on scroll */
+  const revealObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('p3-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.p3-reveal').forEach(function(el) {
+    revealObserver.observe(el);
+  });
+
+  /* Scroll-driven scan line */
+  var ctaSection = document.querySelector('.p3-cta-section');
+  var scanLine = document.getElementById('p3-scanLine');
+
+  function updateScanLine() {
+    if (!ctaSection || !scanLine) return;
+    var rect = ctaSection.getBoundingClientRect();
+    var winH = window.innerHeight;
+    var start = winH;
+    var end = -rect.height;
+    var progress = Math.max(0, Math.min(1, (start - rect.top) / (start - end)));
+    scanLine.style.transform = 'translateY(' + (progress * rect.height) + 'px)';
+  }
+
+  window.addEventListener('scroll', updateScanLine, { passive: true });
+  updateScanLine();
+
+  /* ── RESULTS DASHBOARD ──────────────────────────────────── */
+  var resultsDashboard = null;
+  var currentSessionId = null;
+  var currentFindings = [];
+
+  function createResultsDashboard() {
+    if (resultsDashboard) return resultsDashboard;
+    var section = document.createElement('section');
+    section.id = 'results';
+    section.className = 'p3-cta-section';
+    section.style.display = 'none';
+    section.innerHTML =
+      '<div class="p3-cta-inner">' +
+        '<p class="p3-cta-eyebrow" id="res-eyebrow">Analysis Complete</p>' +
+        '<h2 class="p3-cta-heading" id="res-heading" style="font-size:32px;margin-bottom:12px;">Results</h2>' +
+        '<p class="p3-cta-sub" id="res-sub"></p>' +
+        '<div id="res-content" style="text-align:left;max-width:900px;margin:0 auto;"></div>' +
+      '</div>';
+    var debugSection = document.getElementById('debug');
+    if (debugSection && debugSection.parentNode) {
+      debugSection.parentNode.insertBefore(section, debugSection.nextSibling);
+    } else {
+      document.body.appendChild(section);
+    }
+    resultsDashboard = section;
+    return section;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function(c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c];
+    });
+  }
+
+  function severityColor(sev) {
+    if (sev === 'high') return '#ff6b6b';
+    if (sev === 'medium') return '#f5a623';
+    return '#4caf50';
+  }
+
+  function showResults(data) {
+    createResultsDashboard();
+    resultsDashboard.style.display = 'block';
+    currentSessionId = data.session_id;
+    currentFindings = data.findings || [];
+
+    document.getElementById('res-eyebrow').textContent = 'Analysis Complete';
+    document.getElementById('res-heading').textContent = escapeHtml(data.repo_name || 'Repository');
+    document.getElementById('res-sub').innerHTML =
+      '<span style="color:#7ee787;">' + (data.python_files || 0) + ' Python files scanned</span> &nbsp;&bull;&nbsp; ' +
+      '<span style="color:#f5a623;">' + (data.findings_count || 0) + ' finding' + (data.findings_count === 1 ? '' : 's') + '</span>';
+
+    var content = document.getElementById('res-content');
+    if (!currentFindings.length) {
+      content.innerHTML =
+        '<div style="background:#14141b;border:1px solid #1e1e28;border-radius:14px;padding:40px;text-align:center;">' +
+          '<p style="color:#7ee787;font-size:18px;margin-bottom:8px;">No issues found</p>' +
+          '<p style="color:#8b8b9e;font-size:14px;">Ruff static analysis completed with no warnings or errors.</p>' +
+        '</div>';
+    } else {
+      var html = '<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">';
+      html += '<button class="btn-primary" style="padding:8px 18px;font-size:13px;" onclick="window.__repolensFilterFindings(\'all\')">All</button>';
+      html += '<button class="btn-ghost" style="padding:8px 18px;font-size:13px;" onclick="window.__repolensFilterFindings(\'high\')">High</button>';
+      html += '<button class="btn-ghost" style="padding:8px 18px;font-size:13px;" onclick="window.__repolensFilterFindings(\'medium\')">Medium</button>';
+      html += '<button class="btn-ghost" style="padding:8px 18px;font-size:13px;" onclick="window.__repolensFilterFindings(\'low\')">Low</button>';
+      html += '</div>';
+      html += '<div id="findings-list"></div>';
+      content.innerHTML = html;
+      renderFindingsList(currentFindings);
+    }
+
+    resultsDashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderFindingsList(findings) {
+    var container = document.getElementById('findings-list');
+    if (!container) return;
+    if (!findings.length) {
+      container.innerHTML = '<p style="color:#8b8b9e;text-align:center;padding:20px;">No findings match this filter.</p>';
+      return;
+    }
+    var html = '';
+    findings.forEach(function(f, idx) {
+      var color = severityColor(f.severity);
+      html +=
+        '<div class="finding-card" data-idx="' + idx + '" style="background:#14141b;border:1px solid #1e1e28;border-radius:12px;padding:20px;margin-bottom:12px;cursor:pointer;transition:border-color .2s,transform .2s;" onmouseover="this.style.borderColor=\'#2a2a38\';this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.borderColor=\'#1e1e28\';this.style.transform=\'translateY(0)\'">' +
+          '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">' +
+            '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + color + ';"></span>' +
+            '<span style="font-family:JetBrains Mono,monospace;font-size:12px;color:' + color + ';text-transform:uppercase;letter-spacing:.06em;">' + escapeHtml(f.severity) + '</span>' +
+            '<span style="font-family:JetBrains Mono,monospace;font-size:12px;color:#8b8b9e;margin-left:auto;">' + escapeHtml(f.file) + ':' + f.line + '</span>' +
+          '</div>' +
+          '<p style="color:#e2e2e8;font-size:15px;margin-bottom:4px;">' + escapeHtml(f.message) + '</p>' +
+          '<p style="color:#8b8b9e;font-size:13px;">' + escapeHtml(f.explanation || '') + '</p>' +
+          '<div class="finding-code" style="display:none;margin-top:14px;font-family:JetBrains Mono,monospace;font-size:12px;line-height:1.7;background:#0a0a0f;border:1px solid #1e1e28;border-radius:8px;padding:14px;overflow-x:auto;"></div>' +
+          '<button type="button" class="explain-finding-btn btn-primary" style="margin-top:12px;padding:9px 15px;font-size:12px;">Explain Root Cause</button>' +
+          '<div class="finding-explanation" style="display:none;margin-top:14px;background:#0a0a0f;border:1px solid #2a2a38;border-radius:10px;padding:18px;"></div>' +
+          '<button type="button" class="generate-patch-btn btn-primary" style="margin-top:12px;margin-left:8px;padding:9px 15px;font-size:12px;background:#174b38;">Generate Fix</button>' +
+          '<div class="patch-preview" style="display:none;margin-top:14px;background:#0a0a0f;border:1px solid #2a2a38;border-radius:10px;padding:18px;"></div>' +
+        '</div>';
+    });
+    container.innerHTML = html;
+
+    container.querySelectorAll('.finding-card').forEach(function(card) {
+      var explanationIndex = parseInt(card.getAttribute('data-idx'), 10);
+      var explanationFinding = findings[explanationIndex];
+      var explanationDiv = card.querySelector('.finding-explanation');
+      var explainBtn = card.querySelector('.explain-finding-btn');
+
+      explainBtn.addEventListener('click', function(event) {
+        event.stopPropagation();
+
+        if (explanationDiv.style.display === 'block') {
+          explanationDiv.style.display = 'none';
+          explainBtn.textContent = 'Explain Root Cause';
+          return;
+        }
+
+        explanationDiv.style.display = 'block';
+        explanationDiv.innerHTML = '<p style="color:#8b8b9e;">Loading root-cause analysis...</p>';
+        explainBtn.textContent = 'Hide Explanation';
+        explainBtn.disabled = true;
+
+        fetch(apiUrl('/api/explain'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            file: explanationFinding.file,
+            line: explanationFinding.line,
+            category: explanationFinding.category
+          })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (!d.ok) throw new Error(d.error || 'Explanation unavailable.');
+
+          explanationDiv.innerHTML =
+            '<h3 style="color:#e2e2e8;margin-bottom:12px;">' + escapeHtml(d.title) + '</h3>' +
+            '<h4 style="color:#f5a623;">Why it happens</h4>' +
+            '<p style="color:#c4c4d0;line-height:1.7;">' + escapeHtml(d.cause) + '</p>' +
+            '<h4 style="color:#f5a623;margin-top:12px;">Potential Impact</h4>' +
+            '<p style="color:#c4c4d0;line-height:1.7;">' + escapeHtml(d.impact) + '</p>' +
+            '<h4 style="color:#f5a623;margin-top:12px;">Recommended Fix</h4>' +
+            '<p style="color:#c4c4d0;line-height:1.7;">' + escapeHtml(d.recommendation) + '</p>' +
+            '<hr style="border-color:#252530;margin:14px 0;">' +
+            '<small style="color:#8b8b9e;">Rule: ' + escapeHtml(d.rule) +
+            ' | Confidence: ' + escapeHtml(d.confidence) + '</small>' +
+            '<p style="font-size:11px;color:#686879;margin-top:8px;">' + escapeHtml(d.disclaimer) + '</p>';
+        })
+        .catch(function(error) {
+          explanationDiv.innerHTML = '<p style="color:#ff6b6b;">' + escapeHtml(error.message) + '</p>';
+        })
+        .finally(function() {
+          explainBtn.disabled = false;
+        });
+      });
+
+      var patchBtn = card.querySelector('.generate-patch-btn');
+      var patchDiv = card.querySelector('.patch-preview');
+      var activePatchId = null;
+
+      patchBtn.addEventListener('click', function(event) {
+        event.stopPropagation();
+
+        if (patchDiv.style.display === 'block') {
+          patchDiv.style.display = 'none';
+          patchBtn.textContent = 'Generate Fix';
+          return;
+        }
+
+        patchDiv.style.display = 'block';
+        patchDiv.innerHTML = '<p style="color:#8b8b9e;">Generating safe patch preview...</p>';
+        patchBtn.disabled = true;
+        patchBtn.textContent = 'Generating...';
+
+        fetch(apiUrl('/api/patch'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            file: explanationFinding.file,
+            line: explanationFinding.line,
+            category: explanationFinding.category
+          })
+        })
+        .then(function(r) {
+          return r.json().then(function(d) {
+            if (!r.ok || !d.ok) {
+              throw new Error(d.error || 'Patch generation failed.');
+            }
+            return d;
+          });
+        })
+        .then(function(d) {
+          if (!d.available) {
+            patchDiv.innerHTML =
+              '<p style="color:#f5a623;">No safe automatic fix is available.</p>' +
+              '<p style="color:#8b8b9e;margin-top:8px;">' + escapeHtml(d.message || '') + '</p>';
+            return;
+          }
+
+          activePatchId = d.patch_id;
+
+          patchDiv.innerHTML =
+            '<h3 style="color:#e2e2e8;margin-bottom:10px;">Proposed changes</h3>' +
+            '<p style="color:#8b8b9e;font-size:12px;margin-bottom:12px;">' +
+              escapeHtml(d.file) + ' ? Rule ' + escapeHtml(d.rule) +
+            '</p>' +
+            '<pre style="white-space:pre;overflow-x:auto;padding:14px;background:#08080c;border:1px solid #252530;border-radius:8px;color:#c4c4d0;font:12px/1.7 JetBrains Mono,monospace;">' +
+              escapeHtml(d.diff) +
+            '</pre>' +
+            '<p style="color:#f5a623;font-size:12px;margin:12px 0;">Review the complete diff before approving. The original file will be backed up.</p>' +
+            '<button type="button" class="approve-patch-btn btn-primary" style="padding:10px 16px;font-size:12px;background:#174b38;">Approve &amp; Apply</button>' +
+            '<p class="patch-apply-status" style="margin-top:12px;font-size:12px;color:#8b8b9e;"></p>';
+
+          var approveBtn = patchDiv.querySelector('.approve-patch-btn');
+          var statusDiv = patchDiv.querySelector('.patch-apply-status');
+
+          approveBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+
+            if (!activePatchId) return;
+
+            if (!window.confirm('Apply this reviewed patch to the extracted repository? A backup will be created first.')) {
+              return;
+            }
+
+            approveBtn.disabled = true;
+            approveBtn.textContent = 'Applying...';
+            statusDiv.textContent = 'Applying approved changes...';
+
+            fetch(apiUrl('/api/apply-patch'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                session_id: currentSessionId,
+                patch_id: activePatchId
+              })
+            })
+            .then(function(r) {
+              return r.json().then(function(d) {
+                if (!r.ok || !d.ok) {
+                  throw new Error(d.error || 'Patch application failed.');
+                }
+                return d;
+              });
+            })
+            .then(function(result) {
+              statusDiv.style.color = '#55d6a7';
+              statusDiv.textContent =
+                '? ' + result.message + ' Original backup preserved.';
+              approveBtn.textContent = 'Applied Successfully';
+              activePatchId = null;
+
+              patchDiv.insertAdjacentHTML('beforeend',
+                '<button type="button" class="verify-patch-btn btn-primary" style="margin-top:14px;padding:10px 16px;font-size:12px;background:#245a91;">Verify Fix</button>' +
+                '<div class="verification-report" style="margin-top:14px;"></div>'
+              );
+
+              var verifyBtn = patchDiv.querySelector('.verify-patch-btn');
+              var verifyReport = patchDiv.querySelector('.verification-report');
+
+              verifyBtn.addEventListener('click', function(ev) {
+                ev.stopPropagation();
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = 'Verifying...';
+                verifyReport.innerHTML = '<p style="color:#8b8b9e;">Running independent analysis and sandbox tests...</p>';
+
+                fetch(apiUrl('/api/verify-patch'), {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    session_id: currentSessionId,
+                    file: explanationFinding.file,
+                    category: explanationFinding.category
+                  })
+                })
+                .then(function(r) {
+                  return r.json().then(function(d) {
+                    if (!r.ok || !d.ok) throw new Error(d.error || 'Verification failed.');
+                    return d;
+                  });
+                })
+                .then(function(d) {
+                  var color = d.overall === 'VERIFIED' ? '#55d6a7' : '#f5a623';
+                  verifyReport.innerHTML =
+                    '<h3 style="color:' + color + ';margin-bottom:12px;">' + escapeHtml(d.overall) + '</h3>' +
+                    '<p>Static analysis: <strong>' + escapeHtml(d.static_analysis) + '</strong></p>' +
+                    '<p>Original issue resolved: <strong>' + escapeHtml(d.original_rule_resolved) + '</strong></p>' +
+                    '<p>Regression tests: <strong>' + escapeHtml(d.regression_tests) + '</strong></p>' +
+                    '<p>Test files discovered: ' + escapeHtml(String(d.tests_discovered)) + '</p>' +
+                    '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:12px;background:#08080c;border-radius:8px;color:#bdbdca;font-size:11px;">' +
+                      escapeHtml(d.test_output || '') +
+                    '</pre>' +
+                    '<p style="color:#8b8b9e;margin-top:10px;">' + escapeHtml(d.message) + '</p>';
+                })
+                .catch(function(err) {
+                  verifyReport.innerHTML = '<p style="color:#ff7373;">' + escapeHtml(err.message) + '</p>';
+                })
+                .finally(function() {
+                  verifyBtn.disabled = false;
+                  verifyBtn.textContent = 'Run Verification Again';
+                });
+              });
+            })
+            .catch(function(error) {
+              statusDiv.style.color = '#ff6b6b';
+              statusDiv.textContent = error.message;
+              approveBtn.disabled = false;
+              approveBtn.textContent = 'Retry Approval';
+            });
+          });
+        })
+        .catch(function(error) {
+          patchDiv.innerHTML =
+            '<p style="color:#ff6b6b;">' + escapeHtml(error.message) + '</p>';
+        })
+        .finally(function() {
+          patchBtn.disabled = false;
+          patchBtn.textContent = 'Hide Patch Preview';
+        });
+      });
+
+      card.addEventListener('click', function() {
+        var idx = parseInt(card.getAttribute('data-idx'), 10);
+        var codeDiv = card.querySelector('.finding-code');
+        if (!codeDiv) return;
+        if (codeDiv.style.display === 'block') {
+          codeDiv.style.display = 'none';
+          return;
+        }
+        var f = findings[idx];
+        if (!f) return;
+        codeDiv.innerHTML = '<span style="color:#8b8b9e;">Loading context...</span>';
+        codeDiv.style.display = 'block';
+        fetch(apiUrl('/api/inspect'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: currentSessionId, file: f.file, line: f.line })
+        }).then(function(r) { return r.json(); }).then(function(d) {
+          if (!d.ok || !d.context || !d.context.lines) {
+            codeDiv.innerHTML = '<span style="color:#ff6b6b;">Could not load code context.</span>';
+            return;
+          }
+          var out = '';
+          d.context.lines.forEach(function(ln) {
+            var isTarget = ln.num === f.line;
+            var bg = isTarget ? 'background:rgba(245,166,35,.08);' : '';
+            var numColor = isTarget ? '#f5a623' : '#4a4a5a';
+            var textColor = isTarget ? '#e2e2e8' : '#b0b0c0';
+            out += '<div style="display:flex;gap:12px;padding:1px 0;' + bg + '"><span style="color:' + numColor + ';min-width:28px;text-align:right;user-select:none;">' + ln.num + '</span><span style="color:' + textColor + ';white-space:pre;">' + escapeHtml(ln.text) + '</span></div>';
+          });
+          codeDiv.innerHTML = out;
+        }).catch(function() {
+          codeDiv.innerHTML = '<span style="color:#ff6b6b;">Could not load code context.</span>';
+        });
+      });
+    });
+  }
+
+  window.__repolensFilterFindings = function(filter) {
+    var filtered = filter === 'all' ? currentFindings : currentFindings.filter(function(f) { return f.severity === filter; });
+    renderFindingsList(filtered);
+    var btns = resultsDashboard.querySelectorAll('button');
+    btns.forEach(function(b) {
+      var label = b.textContent.toLowerCase();
+      if ((filter === 'all' && label === 'all') || label === filter) {
+        b.className = 'btn-primary';
+        b.style.padding = '8px 18px';
+        b.style.fontSize = '13px';
+      } else {
+        b.className = 'btn-ghost';
+        b.style.padding = '8px 18px';
+        b.style.fontSize = '13px';
+      }
+    });
+  };
+
+  /* ── UPLOAD ZONE ────────────────────────────────────────── */
+  var uploadZone = document.getElementById('p3-uploadZone');
+  var fileInput = document.getElementById('p3-fileInput');
+  var fileNameDisplay = document.getElementById('p3-fileName');
+  var startBtn = document.getElementById('p3-startBtn');
+  var selectedFile = null;
+
+  function setStatus(msg, color) {
+    if (!fileNameDisplay) return;
+    fileNameDisplay.textContent = msg;
+    fileNameDisplay.style.color = color || '#8b8b9e';
+  }
+
+  function handleFile(file) {
+    selectedFile = file;
+    var isZip = file.name.slice(-4).toLowerCase() === '.zip' || file.type === 'application/zip' || file.type === 'application/x-zip-compressed';
+    if (!isZip) {
+      setStatus('Please select a ZIP file.', '#ff6b6b');
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setStatus('File exceeds 50 MB limit.', '#ff6b6b');
+      return;
+    }
+    setStatus(file.name, '#f5a623');
+    if (startBtn) {
+      startBtn.textContent = 'Start Debugging';
+      startBtn.style.opacity = '1';
+      startBtn.style.pointerEvents = '';
+    }
+  }
+
+  if (uploadZone && fileInput) {
+    uploadZone.addEventListener('click', function() { fileInput.click(); });
+    uploadZone.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function(eventName) {
+      uploadZone.addEventListener(eventName, function(e) { e.preventDefault(); e.stopPropagation(); }, false);
+    });
+    ['dragenter', 'dragover'].forEach(function(eventName) {
+      uploadZone.addEventListener(eventName, function() { uploadZone.classList.add('p3-dragover'); }, false);
+    });
+    ['dragleave', 'drop'].forEach(function(eventName) {
+      uploadZone.addEventListener(eventName, function() { uploadZone.classList.remove('p3-dragover'); }, false);
+    });
+    uploadZone.addEventListener('drop', function(e) {
+      var files = e.dataTransfer.files;
+      if (files.length) handleFile(files[0]);
+    }, false);
+    fileInput.addEventListener('change', function() {
+      if (fileInput.files.length) handleFile(fileInput.files[0]);
+    });
+  }
+
+  if (startBtn) {
+    startBtn.addEventListener('click', function() {
+      if (!selectedFile) {
+        if (uploadZone) {
+          uploadZone.classList.remove('p3-shake');
+          void uploadZone.offsetWidth;
+          uploadZone.classList.add('p3-shake');
+          setTimeout(function() { uploadZone.classList.remove('p3-shake'); }, 400);
+        }
+        return;
+      }
+      startBtn.textContent = 'Uploading...';
+      startBtn.style.pointerEvents = 'none';
+      startBtn.style.opacity = '0.7';
+      setStatus('Uploading ' + selectedFile.name + '...', '#8b8b9e');
+
+      var fd = new FormData();
+      fd.append('file', selectedFile);
+
+      fetch(apiUrl('/api/analyse'), {
+        method: 'POST',
+        body: fd
+      }).then(function(r) {
+        return r.json().then(function(d) { return { ok: r.ok, status: r.status, data: d }; });
+      }).then(function(resp) {
+        if (!resp.ok || !resp.data.ok) {
+          var err = (resp.data && resp.data.error) || ('Server error (' + resp.status + ')');
+          setStatus('Error: ' + err, '#ff6b6b');
+          startBtn.textContent = 'Start Debugging';
+          startBtn.style.pointerEvents = '';
+          startBtn.style.opacity = '';
+          return;
+        }
+        setStatus('Analysis complete.', '#7ee787');
+        startBtn.textContent = 'Start Debugging';
+        startBtn.style.pointerEvents = '';
+        startBtn.style.opacity = '';
+        showResults(resp.data);
+      }).catch(function(err) {
+        setStatus('Network error: ' + err.message, '#ff6b6b');
+        startBtn.textContent = 'Start Debugging';
+        startBtn.style.pointerEvents = '';
+        startBtn.style.opacity = '';
+      });
+    });
+  }
+})();
+})();
+</script>
+<script>
+(function() {
+  var API = "https://runnova.ai";
+
+  // ── location.origin IS NOT ALWAYS AN ORIGIN ───────────────────────────────
+  //
+  // The workspace preview renders in <iframe sandbox="allow-scripts …"> with
+  // no allow-same-origin, so the document has an OPAQUE origin and
+  // `location.origin` is the literal string "null" (verified in Chromium).
+  //
+  // This used to assign that string straight into API, so every call became
+  //   fetch("null/api/app/<id>/db/tasks")
+  // which the browser resolves RELATIVE to the document — landing on
+  // /workspace/null/api/... and failing CORS. The database silently did not
+  // work in the preview at all: reads returned nothing, writes were lost, and
+  // the app looked broken for reasons no generated code could be blamed for.
+  //
+  // The <base href> the preview injects points at the real API origin, so
+  // document.baseURI is the reliable answer when location is opaque. If even
+  // that fails, keeping the injected value is better than a URL that cannot
+  // resolve.
+  function novaOrigin() {
+    try {
+      if (location.origin && location.origin !== "null") return location.origin;
+    } catch (e) {}
+    try {
+      var o = new URL(document.baseURI).origin;
+      if (o && o !== "null") return o;
+    } catch (e) {}
+    return API;
+  }
+
+  if (API.indexOf("localhost") !== -1 &&
+      location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    API = novaOrigin();
+  }
+
+  // RELATIVE WHERE THE PAGE IS GENUINELY SAME-ORIGIN, ABSOLUTE WHERE IT IS
+  // NOT. caddy/Caddyfile defines (nova_routes) with `handle /api/*` proxied to
+  // the backend, and all three host blocks import it -- the apex,
+  // *.runnova.ai, and the catch-all that serves customer domains. So on a
+  // published site a relative /api/... resolves to the right place with no
+  // CORS preflight at all, and keeps resolving after a custom domain is
+  // attached, which a hard-coded host does not.
+  //
+  // The two places it must NOT go relative are the two where the page really
+  // is somewhere else: the preview iframe (opaque origin, location.origin ===
+  // "null") and QA (localhost:8080 inside the sandbox, while the API is on
+  // 8001). Both fall back to the injected absolute base, which is the same
+  // thing novaOrigin() already exists to get right.
+  function novaApiPath(path) {
+    try {
+      var here = location.origin;
+      if (here && here !== "null") {
+        if (API.indexOf(here) === 0) return path;        // already same-origin
+        if (location.hostname !== "localhost" &&
+            location.hostname !== "127.0.0.1" &&
+            API.indexOf("localhost") === -1) return path;  // a published site
+      }
+    } catch (e) {}
+    return API + path;
+  }
+  var PROJECT = "61d4010a-a06";
+  var DB_PATH = "database.json";
+  var dbCache = null;
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  async function loadDB() {
+    if (dbCache) return dbCache;
+    try {
+      var res = await fetch(API + "/api/files/get?project_id=" + encodeURIComponent(PROJECT)
+        + "&path=" + encodeURIComponent(DB_PATH));
+      var data = await res.json();
+      var parsed = data.content ? JSON.parse(data.content) : {};
+      dbCache = (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+    } catch (e) {
+      dbCache = {};
+    }
+    return dbCache;
+  }
+
+  async function saveDB() {
+    var res = await fetch(API + "/api/files/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_id: PROJECT,
+        path: DB_PATH,
+        content: JSON.stringify(dbCache, null, 2)
+      })
+    });
+    if (!res.ok) throw new Error("novaDB: failed to persist database.json");
+    return dbCache;
+  }
+
+  function getCollection(db, collection) {
+    if (!db[collection]) db[collection] = [];
+    return db[collection];
+  }
+
+  window.novaDB = {
+    create: async function(collection, data) {
+      var db = await loadDB();
+      var records = getCollection(db, collection);
+      var record = {
+        id: uid(),
+        data: data || {},
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      records.push(record);
+      await saveDB();
+      return record;
+    },
+    list: async function(collection, opts) {
+      opts = opts || {};
+      var db = await loadDB();
+      var records = getCollection(db, collection).slice();
+      if (opts.order !== "asc") records.reverse();
+      var offset = opts.offset || 0;
+      var limit = opts.limit || records.length;
+      return { total: records.length, records: records.slice(offset, offset + limit) };
+    },
+    get: async function(collection, id) {
+      var db = await loadDB();
+      var records = getCollection(db, collection);
+      var r = records.find(function(x) { return x.id === id; });
+      if (!r) throw new Error("novaDB: record not found: " + id);
+      return r;
+    },
+    update: async function(collection, id, data) {
+      var db = await loadDB();
+      var records = getCollection(db, collection);
+      var r = records.find(function(x) { return x.id === id; });
+      if (!r) throw new Error("novaDB: record not found: " + id);
+      Object.assign(r.data, data || {});
+      r.updated_at = new Date().toISOString();
+      await saveDB();
+      return r;
+    },
+    remove: async function(collection, id) {
+      var db = await loadDB();
+      var records = getCollection(db, collection);
+      var idx = records.findIndex(function(x) { return x.id === id; });
+      if (idx === -1) throw new Error("novaDB: record not found: " + id);
+      records.splice(idx, 1);
+      await saveDB();
+      return { status: "deleted", id: id };
+    },
+    clear: async function(collection) {
+      var db = await loadDB();
+      db[collection] = [];
+      await saveDB();
+      return { status: "cleared" };
+    },
+
+    // ── REAL ACCOUNTS AND QUERIES ────────────────────────────────────────
+    // Everything above stays exactly as it was, because sites published
+    // before this existed have that code inlined in their frozen snapshot
+    // and must keep working. What follows is additive and talks to a real
+    // server-side store: rows are per-user, filtering and sorting happen in
+    // the database, and two visitors no longer overwrite each other.
+    auth: {
+      _key: "novaAppToken:" + PROJECT,
+      // ── localStorage IS NOT ALWAYS AVAILABLE ──────────────────────────────
+      //
+      // The workspace preview renders in a sandboxed frame with an opaque
+      // origin, where touching localStorage throws SecurityError outright
+      // (verified in Chromium — not a quota or private-mode edge case).
+      //
+      // Both accessors used to swallow that and carry on, so signing in
+      // "worked" — the server really did create the account and issue a token
+      // — and then the token was dropped on the floor. token() returned "",
+      // the app was instantly signed out again, and every guarded screen
+      // stayed locked. Auth simply could not be demonstrated in the preview,
+      // which is where people look to decide whether their app works.
+      //
+      // An in-memory fallback keeps the session for the life of the page,
+      // which is exactly the right lifetime for a preview, and changes nothing
+      // on a real origin where localStorage is available and persistence
+      // across reloads is what you want.
+      // ── AND IN MEMORY IS NOT ENOUGH ON ITS OWN ───────────────────────────
+      //
+      // Memory dies at the first reload, and reloading is exactly what a
+      // generated app does the moment somebody signs in — the usual
+      // onSignedIn is window.location.reload(). So the visitor signed in,
+      // the page reloaded to show them their account, the token was gone,
+      // and they were handed the sign-in panel again. The app looked like it
+      // was refusing a password it had just accepted.
+      //
+      // window.name IS the store that works here: it survives a reload and a
+      // same-tab navigation, it is per-tab rather than shared, and it is one
+      // of the few pieces of state an opaque origin still gets to keep. Used
+      // ONLY when localStorage is unavailable, so a real origin behaves
+      // exactly as before — and namespaced + prefixed so it can never be
+      // mistaken for, or clobber, a window name an app set for itself.
+      _mem: "",
+      _nameTag: function() { return "nova.session:" + this._key + "="; },
+      _fromWindowName: function() {
+        try {
+          var tag = this._nameTag();
+          var at = String(window.name || "").indexOf(tag);
+          if (at === -1) return "";
+          return String(window.name).slice(at + tag.length).split("\n")[0];
+        } catch (e) { return ""; }
+      },
+      _toWindowName: function(t) {
+        try {
+          var tag = this._nameTag();
+          var current = String(window.name || "");
+          var at = current.indexOf(tag);
+          if (at !== -1) {
+            var rest = current.slice(at + tag.length);
+            var nl = rest.indexOf("\n");
+            current = current.slice(0, at) + (nl === -1 ? "" : rest.slice(nl + 1));
+          }
+          window.name = t ? (tag + t + "\n" + current) : current;
+        } catch (e) {}
+      },
+      _canPersist: function() {
+        try {
+          localStorage.setItem("nova.probe", "1");
+          localStorage.removeItem("nova.probe");
+          return true;
+        } catch (e) { return false; }
+      },
+      token: function() {
+        try {
+          var v = localStorage.getItem(this._key);
+          if (v) return v;
+        } catch (e) {}
+        var held = this._mem || this._fromWindowName();
+        if (held) return held;
+        // The owner opened the preview "as" a role: a preview-only session the
+        // server put into the page. Published sites never carry one.
+        try { return (window.__NOVA_APP_DB__ && window.__NOVA_APP_DB__.previewSession) || ""; } catch (e) { return ""; }
+      },
+      _store: function(t) {
+        this._mem = t || "";
+        try { if (t) localStorage.setItem(this._key, t); else localStorage.removeItem(this._key); } catch (e) {}
+        if (!this._canPersist()) this._toWindowName(t || "");
+      },
+      signup: async function(email, password, name) {
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/signup", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: password, name: name || "" })
+        });
+        var d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "Sign up failed");
+        this._store(d.token);
+        return d.user;
+      },
+      login: async function(email, password) {
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        var d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "Login failed");
+        this._store(d.token);
+        return d.user;
+      },
+      user: async function() {
+        if (!this.token()) return null;
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/me", {
+          headers: { "Authorization": "Bearer " + this.token() }
+        });
+        if (!res.ok) return null;
+        return (await res.json()).user;
+      },
+      // ── SIGN IN WITH NOVA (one click, nothing to configure) ──────────────
+      //
+      // Opens NOVA's sign-in in a popup and polls this project's endpoint
+      // until it reports a session. Polling rather than postMessage because
+      // the opener may be a sandboxed preview frame with an opaque origin —
+      // there would be no origin to address the message to, and posting a
+      // session token to "*" is not worth the convenience.
+      //
+      // The popup must be opened SYNCHRONOUSLY inside the click that called
+      // this, or the browser blocks it. So the window is created first and
+      // pointed at the URL once the server answers.
+      withNova: async function() {
+        var popup = window.open("", "nova_signin", "width=520,height=680");
+        if (!popup) throw new Error("Please allow pop-ups to sign in.");
+        try {
+          var startRes = await fetch(
+            API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/nova/start",
+            { method: "POST" });
+          if (!startRes.ok) throw new Error("Sign-in is unavailable right now.");
+          var start = await startRes.json();
+          // The popup can be severed from us (see below); never let that
+          // abort the flow.
+          try { popup.location.href = start.login_url; } catch (e0) {}
+
+          // popup.closed IS NOT A CANCEL SIGNAL (11 Nov 2026). When the popup
+          // passes through a page sent with Cross-Origin-Opener-Policy (Google
+          // sign-in, which visitors not already logged into NOVA must cross),
+          // Chrome severs the opener relationship and `closed` reads true while
+          // the window is still open -- the old code threw "cancelled" at once.
+          // So keep polling until success, a terminal server error or the
+          // deadline. If it has read closed for a long stretch AND the server
+          // still says pending, the visitor really did close it: give up then.
+          // A severed popup reads closed for the WHOLE sign-in, so the grace
+          // must outlast a real Google login with 2FA, not just a blip.
+          var CLOSED_GRACE = 120 * 1000;
+          var closedSince = 0;
+          var deadline = Date.now() + 3 * 60 * 1000;   // give up after 3 minutes
+          while (Date.now() < deadline) {
+            var isClosed = false;
+            try { isClosed = popup.closed; } catch (e1) { isClosed = true; }
+            if (!isClosed) closedSince = 0;
+            else if (!closedSince) closedSince = Date.now();
+            else if (Date.now() - closedSince > CLOSED_GRACE)
+              throw new Error("Sign-in was cancelled.");
+            await new Promise(function (r) { setTimeout(r, 1200); });
+            var pollRes, d = null;
+            try {
+              pollRes = await fetch(
+                API + "/api/app/" + encodeURIComponent(PROJECT)
+                    + "/auth/nova/poll?session_id=" + encodeURIComponent(start.session_id)
+                    + "&binding=" + encodeURIComponent(start.binding || ""));
+              d = await pollRes.json().catch(function () { return null; });
+            } catch (e3) { continue; }   // network blip: keep trying
+            // TERMINAL: the server says this session is over (the one-time
+            // code is already spent, so polling on can never succeed). Show
+            // its message instead of timing out 3 minutes later. 5xx / 408 /
+            // 429 are transient and keep polling.
+            if (d && d.status === "error")
+              throw new Error(d.message || "Sign-in did not complete. Please try again.");
+            if (!pollRes.ok) {
+              if (pollRes.status >= 500 || pollRes.status === 408 || pollRes.status === 429) continue;
+              throw new Error("Sign-in did not complete. Please try again.");
+            }
+            if (d && d.status === "ok" && d.token) {
+              this._store(d.token);
+              try { popup.close(); } catch (e) {}
+              return d.user;
+            }
+          }
+          throw new Error("Sign-in timed out. Please try again.");
+        } catch (e) {
+          try { if (popup && !popup.closed) popup.close(); } catch (e2) {}
+          throw e;
+        }
+      },
+
+      /** Email a reset link. Always resolves — never says whether the
+       *  address has an account here. */
+      requestPasswordReset: async function(email, returnTo) {
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/password/request", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, returnTo: returnTo || "" })
+        });
+        var d = await res.json().catch(function () { return {}; });
+        return d.message || "If that address has an account, a reset link is on its way.";
+      },
+
+      /** Spend a reset token and sign in with the new password. */
+      confirmPasswordReset: async function(token, password) {
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/password/confirm", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: token, password: password })
+        });
+        var d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "That reset link is not valid.");
+        this._store(d.token);
+        return d.user;
+      },
+
+      logout: async function() {
+        try {
+          await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/logout", {
+            method: "POST", headers: { "Authorization": "Bearer " + this.token() }
+          });
+        } catch (e) {}
+        this._store("");
+        return true;
+      }
+    },
+
+    // ── FILES ────────────────────────────────────────────────────────────
+    // Uploads go through multipart, not base64 in a record: a 2 MB photo
+    // becomes 2.7 MB of JSON that way, inside a row meant for fields.
+    files: {
+      upload: async function(file) {
+        var fd = new FormData();
+        fd.append("file", file);
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/files", {
+          method: "POST",
+          // No Content-Type: the browser must set the multipart boundary.
+          headers: window.novaDB._authHeaders(),
+          body: fd
+        });
+        var d = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(d.detail || "Upload failed");
+        d.url = API + d.url;   // absolute, so it works in an <img src loading="lazy" decoding="async"> anywhere
+        return d;
+      },
+      list: async function(opts) {
+        opts = opts || {};
+        var qs = "?limit=" + (opts.limit || 50) + "&offset=" + (opts.offset || 0);
+        if (opts.mine) qs += "&mine=true";
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/files" + qs, {
+          headers: window.novaDB._authHeaders()
+        });
+        if (!res.ok) throw new Error("novaDB: could not list files");
+        var d = await res.json();
+        (d.files || []).forEach(function (f) { f.url = API + f.url; });
+        return d;
+      },
+      remove: async function(id) {
+        var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT)
+          + "/files/" + encodeURIComponent(id), {
+          method: "DELETE", headers: window.novaDB._authHeaders()
+        });
+        if (!res.ok) throw new Error("novaDB: delete failed");
+        return await res.json();
+      }
+    },
+
+    _authHeaders: function(extra) {
+      var h = extra || {};
+      var t = window.novaDB.auth.token();
+      if (t) h["Authorization"] = "Bearer " + t;
+      return h;
+    },
+
+    /** This project's id. Exported because a page cannot construct one of
+     *  Nova's own URLs without it, and every helper below needs it. */
+    projectId: PROJECT,
+
+    /**
+     * Outside services the owner connected — Shopify, Stripe, WordPress and
+     * the rest — read through Nova, which holds the credentials server-side.
+     *
+     * THE PAGE NEVER SEES A KEY AND NEVER CALLS A PROVIDER. It asks Nova,
+     * Nova asks the provider with a credential read on the server, and what
+     * comes back is field-scoped. A token in client JavaScript is a token in
+     * view-source.
+     *
+     * NOTHING HERE THROWS. A connector is the one part of a generated site
+     * that can be switched off by somebody else, at any time, without a
+     * rebuild — so "the owner disconnected Shopify this morning" arrives as a
+     * value to branch on rather than an exception that blanks the page. Every
+     * call answers { ok, status, data, error }.
+     */
+    connectors: {
+      /** What is connected right now, and what each may be asked for. */
+      list: async function() {
+        return await window.novaDB.connectors._call("GET", "/connectors", null);
+      },
+      /** A public read: connectors.read("shopify", "products", {limit: 24}) */
+      read: async function(connectorId, resource, params) {
+        var qs = "";
+        var given = params || {};
+        for (var k in given) {
+          if (!Object.prototype.hasOwnProperty.call(given, k)) continue;
+          if (given[k] === undefined || given[k] === null) continue;
+          qs += (qs ? "&" : "?") + encodeURIComponent(k) + "=" +
+                encodeURIComponent(given[k]);
+        }
+        return await window.novaDB.connectors._call(
+          "GET",
+          "/connectors/" + encodeURIComponent(connectorId) + "/" +
+            encodeURIComponent(resource) + qs,
+          null);
+      },
+      /** Something happening in the owner's account. Needs their write grant;
+       *  answers status 403 without it. */
+      action: async function(connectorId, name, body) {
+        return await window.novaDB.connectors._call(
+          "POST",
+          "/connectors/" + encodeURIComponent(connectorId) + "/" +
+            encodeURIComponent(name),
+          body || {});
+      },
+
+      _call: async function(method, path, body) {
+        var url = novaApiPath("/api/app/" + encodeURIComponent(PROJECT) + path);
+        var init = { method: method,
+                     headers: window.novaDB._authHeaders(
+                       body ? { "Content-Type": "application/json" } : {}) };
+        if (body) init.body = JSON.stringify(body);
+        var res;
+        try {
+          res = await fetch(url, init);
+        } catch (e) {
+          // The network, not the provider. Same shape either way, so a page
+          // has one branch instead of two.
+          return { ok: false, status: 0, data: null,
+                   error: "could not reach the service" };
+        }
+        var payload = null;
+        try { payload = await res.json(); } catch (e) {}
+        if (!res.ok) {
+          return { ok: false, status: res.status, data: payload,
+                   error: (payload && (payload.detail || payload.error)) ||
+                          ("request failed (" + res.status + ")") };
+        }
+        // A read can answer 200 with {ok: false} when the provider itself
+        // failed. That is not an error in the call, and the distinction is
+        // worth keeping: the site is reachable, the shop is not.
+        if (payload && payload.ok === false) {
+          return { ok: false, status: res.status, data: payload,
+                   error: payload.error || "that service could not be reached" };
+        }
+        return { ok: true, status: res.status, data: payload, error: "" };
+      }
+    },
+
+    /** Server-backed create. Rows created while signed in belong to that user. */
+    add: async function(collection, data) {
+      var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/db/" + encodeURIComponent(collection), {
+        method: "POST",
+        headers: window.novaDB._authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ data: data })
+      });
+      if (!res.ok) throw new Error("novaDB: create failed");
+      return await res.json();
+    },
+
+    /** One record by id, or null. */
+    one: async function(collection, id) {
+      var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/db/"
+        + encodeURIComponent(collection) + "/" + encodeURIComponent(id), {
+        headers: window.novaDB._authHeaders()
+      });
+      if (res.status === 404 || res.status === 403) return null;
+      if (!res.ok) throw new Error("novaDB: read failed");
+      return await res.json();
+    },
+
+    /** Server-backed query.
+     *  opts: {limit, offset, order, mine, whereKey, whereValue, where, sort, search} */
+    query: async function(collection, opts) {
+      opts = opts || {};
+      var qs = "?limit=" + (opts.limit || 50) + "&offset=" + (opts.offset || 0) +
+               "&order=" + (opts.order || "desc");
+      if (opts.mine) qs += "&mine=true";
+      if (opts.whereKey) {
+        qs += "&where_key=" + encodeURIComponent(opts.whereKey) +
+              "&where_value=" + encodeURIComponent(opts.whereValue == null ? "" : opts.whereValue);
+      }
+      if (opts.where && typeof opts.where === "object") {
+        qs += "&where=" + encodeURIComponent(JSON.stringify(opts.where));
+      }
+      if (opts.sort)   qs += "&sort=" + encodeURIComponent(opts.sort);
+      if (opts.search) qs += "&search=" + encodeURIComponent(opts.search);
+      var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/db/" + encodeURIComponent(collection) + qs, {
+        headers: window.novaDB._authHeaders()
+      });
+      if (!res.ok) throw new Error("novaDB: query failed");
+      return await res.json();
+    },
+
+    edit: async function(collection, id, data) {
+      var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/db/" + encodeURIComponent(collection) + "/" + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: window.novaDB._authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ data: data })
+      });
+      if (!res.ok) throw new Error("novaDB: update failed");
+      return await res.json();
+    },
+
+    drop: async function(collection, id) {
+      var res = await fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/db/" + encodeURIComponent(collection) + "/" + encodeURIComponent(id), {
+        method: "DELETE", headers: window.novaDB._authHeaders()
+      });
+      if (!res.ok) throw new Error("novaDB: delete failed");
+      return await res.json();
+    }
+  };
+
+  // ── OWNER HAND-OFF ───────────────────────────────────────────────────────
+  // NOVA opens the site with #nova_owner=<one-time code>. Strip it from the
+  // address FIRST so it never lingers in history or a copied link, then trade
+  // it for the owner's session. Failures stay in the console only.
+  try {
+    var m = /[#&]nova_owner=([^&]+)/.exec(location.hash || "");
+    if (m) {
+      var code = decodeURIComponent(m[1]);
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      fetch(API + "/api/app/" + encodeURIComponent(PROJECT) + "/auth/owner-exchange", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) {
+          if (x.ok && x.d && x.d.token) {
+            window.novaDB.auth._store(x.d.token);
+            try { window.dispatchEvent(new CustomEvent("nova:auth", { detail: x.d.user })); } catch (e) {}
+            // The page has usually rendered as a signed-out visitor by now;
+            // load it again so it shows the owner's admin view.
+            try { location.reload(); } catch (e) {}
+          } else if (window.console) console.warn("novaDB: owner sign-in did not complete");
+        })
+        .catch(function () { if (window.console) console.warn("novaDB: owner sign-in did not complete"); });
+    }
+  } catch (e) {}
+})();
+</script>
+<script>
+(function() {
+  var API = "https://runnova.ai";
+  // LIVE-SITE FALLBACK: the base is baked in at build time on the builder's
+  // machine (usually localhost:8001). If a visitor is viewing this page from
+  // any other host while API still says localhost, localhost is THEIR
+  // machine -- assume the page is served from the backend's own origin
+  // instead so healing keeps working on deployed sites.
+  // A sandboxed preview frame has no origin at all: hostname "" and origin the
+  // string "null", which made every heal ask "null/api/assets/resolve" under
+  // the page's own path (Rosa's Bakery 2026-10-23). Only a real origin wins.
+  if (API.indexOf("localhost") !== -1 && location.hostname &&
+      location.origin && location.origin !== "null" &&
+      location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    API = location.origin;
+  }
+  var PROJECT = "61d4010a-a06";
+
+  window.__novaAssetHeals = window.__novaAssetHeals || [];
+
+  var _pending = [];             // in-flight resolve tasks; __novaHealAssets awaits these
+  var _resolveCache = {};      // filename -> Promise<string|null>, dedupes concurrent requests
+  var _permanentlyFailed = {}; // filename -> true, never retry within this page load
+
+  function basename(path) {
+    if (!path) return "";
+    var clean = path.split("?")[0].split("#")[0];
+    var parts = clean.split("/");
+    return parts[parts.length - 1] || "";
+  }
+
+  function looksLikeAssetPath(path) {
+    if (!path) return false;
+    // Never touch already-absolute external URLs (http(s)://, data:, blob:)
+    // -- those failing is a different, real problem we should NOT mask.
+    if (/^(https?:)?\/\//i.test(path)) return false;
+    if (path.indexOf("data:") === 0 || path.indexOf("blob:") === 0) return false;
+    return true;
+  }
+
+  // NOVA'S OWN GENERATED MEDIA IS NEVER A PLACEHOLDER. A clip and its posters
+  // live under `media/` (`/public/media/` on a plain HTML build), written by
+  // the cinematic pipeline -- they are the real files, not a guess at one.
+  // Nothing the resolver has can stand in for them: its only answer for an
+  // anonymous visitor is a gradient, and swapping a working poster for that
+  // turned every frame of a generated-video site grey. A clip that genuinely
+  // fails to load is left as it is, where the gap can be seen and fixed.
+  //
+  // Matched on the engine's own content-addressed name (`v` + 16 hex, see
+  // core/cinematic_media.media_id_for), not on `media/` alone: a placeholder
+  // a model invented under /media/ is still a placeholder and still heals.
+  function isEngineMedia(path) {
+    var clean = String(path || "").split("?")[0].split("#")[0];
+    return /(^|\/)media\/v[0-9a-f]{16}(-poster(-mobile)?)?\.[a-z0-9]+$/i.test(clean);
+  }
+
+  // WHICH PLACEHOLDERS MAY BE ANSWERED WITH A PICTURE. Mirrors
+  // `core/asset_kinds.py` -- the server side of this same decision. Every
+  // fallback below, and every fallback the resolve endpoint has, is an IMAGE,
+  // and this healer fires for <video> and <source> elements too. Without this
+  // test a `.mp4` that failed to load was replaced by a JPEG: a video element
+  // that can only fire `error` again, permanently, because each element is
+  // marked heal-attempted exactly once.
+  var IMAGE_EXTS = /\.(jpg|jpeg|png|webp|gif|avif|svg|bmp|ico)$/i;
+  // A name with NO extension is an image, as `kind_for` decides server-side.
+  var ANY_EXT = /\.[a-z0-9]+$/i;
+  function imageFallbackAllowed(filename) {
+    var name = filename || "";
+    return !ANY_EXT.test(name) || IMAGE_EXTS.test(name);
+  }
+
+  // THE QUIET LAST RESORT: a soft neutral gradient, inline. Never a random
+  // photograph (one served a sea cave for a dinner plate) and never the
+  // broken-image glyph -- a slot that loads, in a colour that reads as chosen.
+  var PLACEHOLDER = "data:image/svg+xml;base64," + btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" ' +
+    'preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" ' +
+    'x2="1" y2="1"><stop offset="0" stop-color="#ece9e4"/><stop offset="1" ' +
+    'stop-color="#c9c3ba"/></linearGradient></defs>' +
+    '<rect width="1200" height="800" fill="url(#g)"/></svg>');
+
+  // A ROOT PATH UNDER A <base> THAT IS NOT THE ROOT. A root-relative path ignores
+  // the base, so in a published frame it asks the API host's own root and
+  // misses the file the build wrote under the deployment. The same path under
+  // the base is that file. Null when there is no such base (a real origin, QA,
+  // a plain page), so nothing changes where the path already worked.
+  function underBase(url) {
+    try {
+      if (!document.querySelector("base[href]")) return null;
+      var base = new URL(document.baseURI);
+      var u = new URL(url, base.href);
+      if (u.origin !== base.origin) return null;
+      if (base.pathname === "/" || u.pathname.indexOf(base.pathname) === 0) return null;
+      var local = new URL(u.pathname.replace(/^\/+/, "") + u.search, base.href).href;
+      return local === u.href ? null : local;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // The project's own file first, then the resolver.
+  function localThenResolve(url, filename, altHint) {
+    var local = underBase(url);
+    if (!local) return resolveAsset(filename, altHint);
+    return probeImage(local).then(function(ok) {
+      return ok ? local : resolveAsset(filename, altHint);
+    });
+  }
+
+  function resolveAsset(filename, altHint) {
+    if (_permanentlyFailed[filename]) return Promise.resolve(null);
+    if (_resolveCache[filename]) return _resolveCache[filename];
+
+    var url = API + "/api/assets/resolve?project_id=" + encodeURIComponent(PROJECT)
+      + "&filename=" + encodeURIComponent(filename)
+      + (altHint ? "&alt=" + encodeURIComponent(altHint.slice(0, 200)) : "");
+
+    // NO CREDENTIALS, DELIBERATELY. The resolver reads no session to decide
+    // anything -- an anonymous caller gets an answer, not a refusal. Sending
+    // cookies only bought the authenticated stock search over the generation
+    // fallback, and it cost far more than that: a credentialed cross-origin
+    // request can only be answered by an allowlisted origin, so every heal
+    // from QA (http://localhost:8080) and from the sandboxed preview
+    // (Origin: null) was refused at the preflight and reported to the user as
+    // a fault in their site. Anonymous, the request is answerable from
+    // anywhere -- see _ANON_CORS_EXACT_PATHS in server.py.
+    var p = fetch(url)
+      .then(function(res) {
+        if (!res.ok) throw new Error("resolve failed: " + res.status);
+        return res.json();
+      })
+      .then(function(data) {
+        if (data && data.url) return data.url;
+        // `{"url": null, "source": "unresolved"}` is the server saying it has
+        // no source for this MEDIUM (see core/asset_kinds.py). That is a
+        // final answer, not a failure to retry or paper over.
+        if (data && data.source === "unresolved") {
+          _permanentlyFailed[filename] = true;
+          return null;
+        }
+        throw new Error("no url in response");
+      })
+      .catch(function() {
+        // NEVER leave an empty image: if the resolve API itself is down, the
+        // slot gets the local gradient -- the same answer every time, and
+        // nothing fetched from anywhere.
+        //
+        // IMAGES ONLY. A video/model/audio placeholder gets no answer at all:
+        // an empty slot is a gap someone can fix, a picture in a <video> is not.
+        if (!imageFallbackAllowed(filename)) {
+          _permanentlyFailed[filename] = true;
+          return null;
+        }
+        return PLACEHOLDER;
+      });
+
+    _resolveCache[filename] = p;
+    return p;
+  }
+
+  function recordHeal(kind, filename, originalPath, resolvedUrl) {
+    window.__novaAssetHeals.push({
+      kind: kind,               // "img" | "video" | "source" | "poster" | "background"
+      filename: filename,
+      original: originalPath,
+      resolved: resolvedUrl,
+      healed_at: Date.now()
+    });
+  }
+
+  function healImgOrVideoLike(el) {
+    if (!el || el.getAttribute("data-nova-heal-attempted") === "1") return;
+    el.setAttribute("data-nova-heal-attempted", "1");
+
+    var rawPath = el.getAttribute("src");
+    if (!looksLikeAssetPath(rawPath)) return;
+    if (isEngineMedia(rawPath)) return;
+
+    var filename = basename(rawPath);
+    if (!filename) return;
+
+    var altHint = el.getAttribute("alt") || el.getAttribute("aria-label") || "";
+    var kind = el.tagName === "VIDEO" ? "video" : el.tagName === "SOURCE" ? "source" : "img";
+
+    var task = (kind === "img"
+        ? localThenResolve(rawPath, filename, altHint)
+        : resolveAsset(filename, altHint)).then(function(resolvedUrl) {
+      if (!resolvedUrl) return;
+      el.setAttribute("src", resolvedUrl);
+      recordHeal(kind, filename, rawPath, resolvedUrl);
+      // <source> elements need their parent <video>/<picture> reloaded
+      // to actually pick up the new src.
+      var parent = el.parentElement;
+      if (el.tagName === "SOURCE" && parent && typeof parent.load === "function") {
+        parent.load();
+      }
+    });
+    _pending.push(task);
+  }
+
+  function healPoster(el) {
+    if (!el || el.getAttribute("data-nova-heal-poster-attempted") === "1") return;
+    el.setAttribute("data-nova-heal-poster-attempted", "1");
+
+    var rawPath = el.getAttribute("poster");
+    if (!looksLikeAssetPath(rawPath)) return;
+    if (isEngineMedia(rawPath)) return;
+    var filename = basename(rawPath);
+    if (!filename) return;
+
+    // ONLY A POSTER THAT ACTUALLY FAILS. The rescan reaches every <video> with
+    // a poster, and this used to replace each one unconditionally -- a poster
+    // that had loaded fine became whatever the resolver answered, which for a
+    // visitor is a gradient. A <video> fires no error for a broken poster, so
+    // the image itself is asked first.
+    var task = probeImage(rawPath).then(function(ok) {
+      if (ok) return null;
+      return resolveAsset(filename, "video poster image");
+    }).then(function(resolvedUrl) {
+      if (!resolvedUrl) return;
+      el.setAttribute("poster", resolvedUrl);
+      recordHeal("poster", filename, rawPath, resolvedUrl);
+    });
+    _pending.push(task);
+  }
+
+  function probeImage(url) {
+    return new Promise(function(resolve) {
+      var probe = new Image();
+      probe.onload = function() { resolve(true); };
+      probe.onerror = function() { resolve(false); };
+      probe.src = url;
+    });
+  }
+
+  function extractBackgroundUrl(computedValue) {
+    // computedValue is a CSS url(), quoted or not, absolute or relative.
+    // (No example path here: this script is injected into every page, and
+    // the asset pass reads a page's text -- an example would be fetched.)
+    var m = /url\((['"]?)(.*?)\1\)/.exec(computedValue || "");
+    return m ? m[2] : null;
+  }
+
+  function scanBackgrounds() {
+    var elements = document.querySelectorAll("*");
+    var tasks = [];
+    for (var i = 0; i < elements.length; i++) {
+      var el = elements[i];
+      if (el.getAttribute("data-nova-heal-bg-attempted") === "1") continue;
+
+      var style = window.getComputedStyle(el);
+      var bgImage = style.backgroundImage;
+      if (!bgImage || bgImage === "none") continue;
+
+      var bgUrl = extractBackgroundUrl(bgImage);
+      if (!bgUrl || !looksLikeAssetPath(bgUrl) || isEngineMedia(bgUrl)) continue;
+
+      el.setAttribute("data-nova-heal-bg-attempted", "1");
+      var filename = basename(bgUrl);
+      if (!filename) continue;
+
+      (function(el, bgUrl, filename) {
+        var task = probeImage(bgUrl).then(function(ok) {
+          if (ok) return; // background already loads fine, nothing to heal
+          return localThenResolve(bgUrl, filename, "background image").then(function(resolvedUrl) {
+            if (!resolvedUrl) return;
+            el.style.setProperty("background-image", "url(\"" + resolvedUrl + "\")", "important");
+            recordHeal("background", filename, bgUrl, resolvedUrl);
+          });
+        });
+        tasks.push(task);
+      })(el, bgUrl, filename);
+    }
+    return Promise.all(tasks);
+  }
+
+  function rescanBrokenMediaAlreadyInDom() {
+    // Catches elements whose error event fired before this script attached
+    // its listeners -- rare, but possible if media was already cached-broken.
+    var media = document.querySelectorAll("img, video");
+    for (var i = 0; i < media.length; i++) {
+      var el = media[i];
+      var isBroken = el.tagName === "IMG"
+        ? (el.complete && el.naturalWidth === 0 && el.getAttribute("src"))
+        : (el.error && el.getAttribute("src"));
+      if (isBroken) {
+        healImgOrVideoLike(el);
+      }
+      if (el.tagName === "VIDEO" && el.getAttribute("poster")) {
+        healPoster(el);
+      }
+    }
+    return Promise.resolve();
+  }
+
+  // Capture-phase listener on document catches 'error' events from any
+  // descendant <img loading="lazy" decoding="async">/<video>/<source>. Media error events don't bubble, but
+  // capture-phase traversal still reaches ancestor listeners regardless --
+  // this is what lets one listener cover every element without per-element
+  // wiring, no matter how the element or its src was created.
+  document.addEventListener("error", function(e) {
+    var el = e.target;
+    if (!el || !el.tagName) return;
+    if (el.tagName === "IMG" || el.tagName === "VIDEO" || el.tagName === "SOURCE") {
+      healImgOrVideoLike(el);
+    }
+  }, true);
+
+  // window.__novaHealAssets(): explicit, awaitable entry point. QA calls
+  // this after page load + interaction instead of racing a fixed sleep
+  // against unpredictable image-search/generation latency. Real visitors
+  // get it automatically via autoRun() below.
+  window.__novaHealAssets = function() {
+    return rescanBrokenMediaAlreadyInDom()
+      .then(scanBackgrounds)
+      .then(function() { return Promise.all(_pending); })
+      .then(function() { return window.__novaAssetHeals; });
+  };
+
+  function autoRun() {
+    setTimeout(function() {
+      window.__novaHealAssets();
+    }, 1200);
+  }
+  if (document.readyState === "complete") {
+    autoRun();
+  } else {
+    window.addEventListener("load", autoRun);
+  }
+})();
+</script>
+</body>
+</html>
