@@ -1,4 +1,4 @@
-﻿# RepoLens
+# RepoLens
 
 ### Find the bug. Understand the cause. Prove the fix.
 
@@ -76,7 +76,7 @@ RepoLens brings code analysis, explanations, patch generation, and verification 
 
 
 
-### 1. Repository Analysis
+### 1\. Repository Analysis
 
 \- ZIP-based Python repository uploads.
 
@@ -88,7 +88,7 @@ RepoLens brings code analysis, explanations, patch generation, and verification 
 
 
 
-### 2. Code Inspection
+### 2\. Code Inspection
 
 \- Source-code context around detected findings.
 
@@ -98,7 +98,7 @@ RepoLens brings code analysis, explanations, patch generation, and verification 
 
 
 
-### 3. Root-Cause Explanations
+### 3\. Root-Cause Explanations
 
 \- Structured explanations for supported Ruff rules.
 
@@ -110,7 +110,7 @@ RepoLens brings code analysis, explanations, patch generation, and verification 
 
 
 
-### 4. Safe Patch Generation
+### 4\. Safe Patch Generation
 
 \- Automated safe-fix proposals.
 
@@ -122,7 +122,7 @@ RepoLens brings code analysis, explanations, patch generation, and verification 
 
 
 
-### 5. Patch Management
+### 5\. Patch Management
 
 \- Repository-boundary validation.
 
@@ -134,7 +134,7 @@ RepoLens brings code analysis, explanations, patch generation, and verification 
 
 
 
-### 6. Independent Verification
+### 6\. Independent Verification
 
 \- Post-patch static analysis.
 
@@ -224,115 +224,41 @@ This makes verification evidence an essential part of the repair workflow.
 
 
 
-```text
-
-&#x20;             â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;             â”‚     Developer       â”‚
-
-&#x20;             â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;                        â”‚
-
-&#x20;                        â–¼
-
-&#x20;             â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;             â”‚   RepoLens UI       â”‚
-
-&#x20;             â”‚   HTML/CSS/JS       â”‚
-
-&#x20;             â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;                        â”‚
-
-&#x20;                        â–¼
-
-&#x20;             â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;             â”‚    Flask Backend    â”‚
-
-&#x20;             â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;                        â”‚
-
-&#x20;             â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;             â–¼                     â–¼
-
-&#x20;     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;     â”‚ Ruff Analysis â”‚     â”‚ Root-Cause     â”‚
-
-&#x20;     â”‚               â”‚     â”‚ Engine         â”‚
-
-&#x20;     â””â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”˜     â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;             â”‚
-
-&#x20;             â–¼
-
-&#x20;     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;     â”‚ Patch Engine   â”‚
-
-&#x20;     â”‚ Diff Preview   â”‚
-
-&#x20;     â””â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;             â”‚
-
-&#x20;             â–¼
-
-&#x20;     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;     â”‚ User Approval  â”‚
-
-&#x20;     â””â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;             â”‚
-
-&#x20;             â–¼
-
-&#x20;     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;     â”‚ Apply Patch    â”‚
-
-&#x20;     â”‚ Backup Originalâ”‚
-
-&#x20;     â””â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;             â”‚
-
-&#x20;             â–¼
-
-&#x20;     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;     â”‚ Verification   â”‚
-
-&#x20;     â”‚ Static + Tests â”‚
-
-&#x20;     â””â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-&#x20;             â”‚
-
-&#x20;             â–¼
-
-&#x20;     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-
-&#x20;     â”‚ Verification   â”‚
-
-&#x20;     â”‚ Report         â”‚
-
-&#x20;     â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-
-```
+\## Architecture
 
 
 
-\---
+```mermaid
 
+flowchart TD
 
+&#x20;   A\[Developer] --> B\[RepoLens Frontend]
+
+&#x20;   B --> C\[Flask Backend]
+
+&#x20;   C --> D\[Ruff Static Analysis]
+
+&#x20;   C --> E\[Root Cause Engine]
+
+&#x20;   C --> F\[Patch Engine]
+
+&#x20;   F --> G\[Diff Preview]
+
+&#x20;   G --> H\[User Approval]
+
+&#x20;   H --> I\[Apply Patch]
+
+&#x20;   I --> J\[Preserve Original Backup]
+
+&#x20;   J --> K\[Verification Engine]
+
+&#x20;   K --> L\[Static Analysis]
+
+&#x20;   K --> M\[Docker Isolated Regression Tests]
+
+&#x20;   L --> N\[Verification Report]
+
+&#x20;   M --> N
 
 ## Running Locally
 
@@ -350,7 +276,7 @@ This makes verification evidence an essential part of the repair workflow.
 
 
 
-### 1. Clone or download the project
+### 1\. Clone or download the project
 
 
 
@@ -358,7 +284,7 @@ Navigate to the project directory.
 
 
 
-### 2. Install dependencies
+### 2\. Install dependencies
 
 
 
@@ -370,7 +296,7 @@ pip install -r requirements.txt
 
 
 
-### 3. Build the Docker test environment
+### 3\. Build the Docker test environment
 
 
 
@@ -382,7 +308,7 @@ docker build -f Dockerfile.repolens -t repolens-test:1.0 .
 
 
 
-### 4. Start the application
+### 4\. Start the application
 
 
 
@@ -394,7 +320,7 @@ python app.py
 
 
 
-### 5. Open RepoLens
+### 5\. Open RepoLens
 
 
 
@@ -512,9 +438,9 @@ RepoLens/
 
 â”œâ”€â”€ repolens.html
 
-â”œâ”€â”€ repolens\_engine.py
+â”œâ”€â”€ repolens\\\_engine.py
 
-â”œâ”€â”€ repolens\_patch\_engine.py
+â”œâ”€â”€ repolens\\\_patch\\\_engine.py
 
 â”œâ”€â”€ requirements.txt
 
@@ -609,3 +535,4 @@ Developers should be able to understand the issue, inspect the proposed correcti
 
 
 \*\*RepoLens â€” Find the bug. Understand the cause. Prove the fix.\*\*
+
